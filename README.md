@@ -1,25 +1,32 @@
-分組：
+# 分組：
 B05
 
-專題：
+# 專題：
+
 基於AI影像辨識之虛擬魚隻體型估測與智慧監估測系統
 
-指導教授：
+# 指導教授：
+
 楊泰寧 博士
 
-研究背景：
+# 研究背景：
+
 實務需求：家庭背景有成員職業是漁業漁業(台灣鯛魚塭)量魚靠飼料商、技術員到場評估；人力不足，需常巡池。飼料佔生產成本40%～60%，投餵量要依魚的體重推估，有配合團隊做相關團隊做損失系統降低損失成本，也啟示了我第一個專題方向生活中的例子。從生活問題中尋找AI，而AI給我們改變我們生活的方法。
 研究機構：
-人工量測費時且魚：
+* 人工量測費時且魚：
+
 傳統要撈魚、麻醉、量尺、過磅，耗人又造成緊迫與損傷，無法大量、連續進行
 
-水下影像估計困難
+* 水下影像估計困難
+
 光線衰敗、水質混濁、魚體互相遮蔽，加上缺乏深度資訊，單張2D影像難以計算真實尺寸
 
-缺乏可量化驗證方法
+* 缺乏可量化驗證方法
+
 真正的水下影像沒有「體長真值」標註，估計準不準無從得知，研究難以客見評估
 
-本專題目標：
+# 本專題目標：
+
 不撈魚，以AI影像估價整批魚的體長與重量，以Unity虛擬魚池（每尾真值已知）估算。
 
 ➤ 虛擬魚池：Unity生成體長已知的魚群，提供每個尾真值以測量托盤
@@ -32,8 +39,10 @@ B05
 
 ➤ 產業價值：呼應工業5.0以人為主；不撈魚累積成長（SDG 2 永續糧食生產）、依體重投入（SDG 12 資源有效利用）
 
-技術開發工具：
-*軟件:
+# 技術開發工具：
+
+# *軟件:
+
 Unity 2022＋C#：建立3D虛擬魚池，Boid演算法讓魚群自然遊動，每秒抓取畫面並輸出每尾體長與深度
 
 YOLOv8n（Ultralytics）：以Unity合成影像與真實吳郭魚照片，在Colab T4分別訓練兩個探測模型
@@ -42,23 +51,34 @@ Python Flask＋SQLite：REST API接收擷取並執行偵測與體型估測，大
 
 Vue 3＋Chart.js：Web儀表板5個分頁，即時顯示指標、體長分佈、大量實驗與跨域對照
 
-*硬體：
+# *硬體：
+
 樹莓派 4＋Arduino UNO：
 
 Django 監測站讀取結果，LED 燈號與蜂鳴器提示可信度，SG90 投餵時亮 RGB 藍燈
 
-系統架構：
-*AI FISH 架構圖：
+# 系統架構：
 
-圖片
-*運送製作流程：
+# AI FISH 架構圖：
 
-圖片
-真實端與跨域（結果照片）
+<img width="1856" height="1025" alt="image" src="https://github.com/user-attachments/assets/7eecdc9d-c36e-4465-9091-2a5d88212d20" />
 
-圖片
-虛擬端(孿生)
 
-圖片
-示範鏈接
+# 運送製作流程：
+
+<img width="1840" height="1023" alt="image" src="https://github.com/user-attachments/assets/1b0bfb7d-6caa-4d92-b391-05d3288b369c" />
+
+
+# 真實端與跨域（結果照片）
+
+<img width="845" height="418" alt="image" src="https://github.com/user-attachments/assets/1133f56d-bfdb-4840-a343-219d091316a4" />
+
+
+# 虛擬端(孿生)
+
+<img width="1048" height="486" alt="image" src="https://github.com/user-attachments/assets/6867209f-fe0c-4b13-b5be-b7d414ba8293" />
+
+
+# 示範鏈接
+
 https://drive.google.com/file/d/1Ie_TOulRevKay6cq_fSCEi8pSsZ6PcFt/view?usp=drive_link
