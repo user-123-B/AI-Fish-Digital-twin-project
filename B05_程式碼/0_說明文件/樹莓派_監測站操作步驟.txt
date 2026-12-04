@@ -1,0 +1,83 @@
+﻿樹莓派「魚池現場監測站」操作步驟（不接螢幕版）
+==================================================
+電腦 IP：10.35.135.55（AI Fish 後端，port 5000）
+樹莓派 IP：10.35.135.192（監測站，port 8000）
+換網路（例如手機熱點）IP 會變：電腦用 ipconfig 查，樹莓派用 hostname -I 查；
+筆電執行專題資料夾的「監測站QR.bat」會自動找到樹莓派並產生 QR Code。
+以下指令都在 MobaXterm 連進樹莓派後輸入。
+樹莓派不接 7 吋螢幕：現場人員用平板或手機掃 QR Code 開啟監測站網頁。
+
+
+一、更新監測站程式（電腦有新版 zip 時才需要）
+--------------------------------------------------
+1. 把 D:\AI_Fish_完整系統\9_現場監測站\ 裡最新的 esd-fishpond zip 拖到 MobaXterm 左側家目錄，改名為 esd-fishpond.zip
+2. 解壓覆蓋（資料庫 db.sqlite3 不在 zip 裡，紀錄與設定會保留）：
+   cd ~
+   unzip -o esd-fishpond.zip
+3. 重新啟動監測站：sudo systemctl restart esd-fishpond
+   （還沒設定開機自動啟動時，先做第二節）
+
+
+二、開機自動啟動（只要做一次）
+--------------------------------------------------
+設定後樹莓派插電約 30 秒，監測站就會自己啟動；程式當掉 5 秒後自動重啟。
+同時會移除舊的「觸控螢幕全螢幕」開機設定。
+
+   cd ~/esd-fishpond
+   bash deploy/install_autostart.sh
+   （完成後印出監測站網址，例如 http://10.35.135.192:8000/）
+
+平常操作（在 MobaXterm）：
+   查看狀態：sudo systemctl status esd-fishpond
+   看即時紀錄：journalctl -u esd-fishpond -f（Ctrl+C 離開）
+   重新啟動：sudo systemctl restart esd-fishpond
+   停止：sudo systemctl stop esd-fishpond
+   確認有在跑（顯示 200 就正常）：curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/
+取消開機自動啟動：bash ~/esd-fishpond/deploy/uninstall_autostart.sh
+
+
+三、手動啟動監測站（除錯用，看得到即時紀錄）
+--------------------------------------------------
+   sudo systemctl stop esd-fishpond
+   cd ~/esd-fishpond
+   source .venv/bin/activate
+   python manage.py runserver 0.0.0.0:8000
+   （Ctrl+C 停止；除錯完執行 sudo systemctl start esd-fishpond 恢復）
+
+
+四、成果展：筆電＋平板兩台展示
+--------------------------------------------------
+1. 開一支手機熱點，筆電、樹莓派、平板都連上（會場 Wi-Fi 常會隔離裝置，彼此連不到）
+   第一次讓樹莓派連手機熱點：sudo nmtui → Activate a connection → 選熱點輸入密碼
+2. 筆電：雙擊「啟動系統.bat」，打開 Unity 按 Play；Windows 防火牆允許 Python（或開放 TCP 5000）
+3. 樹莓派插電（約 30 秒自動啟動）；監測站「系統設定」頁的後端網址改成 http://<筆電IP>:5000
+4. 筆電：雙擊「監測站QR.bat」→ 自動找到樹莓派並開出 QR Code
+   （想讓觀眾手機也能操作儀表板，先執行「遠端觸控展示.bat」，同一張圖會再放儀表板 QR）
+5. 平板掃 QR Code 開啟監測站；切到手動模式即可按燈號測試、投餵
+
+網址：
+   平板／手機／筆電（和樹莓派同一個網路）：http://<樹莓派IP>:8000/
+   AI Fish 儀表板（筆電）：http://localhost:5000/
+   樹莓派測試能否連到後端：curl http://<筆電IP>:5000/health
+
+
+五、常見問題
+--------------------------------------------------
+1. 平板打不開監測站網址
+   確認平板與樹莓派連同一個熱點；樹莓派執行 hostname -I 確認 IP；
+   sudo systemctl status esd-fishpond 要顯示 active (running)。
+
+2. 「監測站QR.bat」找不到樹莓派
+   在樹莓派執行 hostname -I 查 IP，再在筆電命令提示字元執行：
+   python 3_tools\station_qr.py <樹莓派IP>
+
+3. 中文不是標楷體
+   平板／手機沒有標楷體時會改用系統字型，不影響使用；筆電與樹莓派安裝標楷體即可。
+
+4. 畫面顯示「讀不到專題後端」
+   電腦要先執行 啟動系統.bat；Windows 防火牆要允許 Python（或開放 TCP 5000）；
+   監測站「系統設定」頁的後端網址要是 http://<電腦IP>:5000。
+
+5. 樹莓派電壓不穩
+   執行 vcgencmd get_throttled，應為 throttled=0x0；樹莓派用官方 5.1 V 3 A 電源，
+   馬達與 Arduino 用另外的充電器供電。
