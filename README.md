@@ -73,6 +73,7 @@ Django 監測站讀取結果，LED 燈號與蜂鳴器提示可信度，SG90 投�
 
 <img width="845" height="418" alt="image" src="https://github.com/user-attachments/assets/1133f56d-bfdb-4840-a343-219d091316a4" />
 
+![Uploading image.png…]()
 
 # 虛擬端(孿生)
 
