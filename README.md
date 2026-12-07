@@ -86,3 +86,8 @@ Django 監測站讀取結果，LED 燈號與蜂鳴器提示可信度，SG90 投�
 初版: https://drive.google.com/file/d/1Ie_TOulRevKay6cq_fSCEi8pSsZ6PcFt/view?usp=drive_link
 
 最終版:https://drive.google.com/file/d/1bd5J-cSPvFKUBnho_XynTJXhhlNrxMdr/view?usp=drive_link
+
+
+
+https://github.com/user-attachments/assets/c00f81e1-0fb8-477a-a00c-6df967b8bc6f
+
