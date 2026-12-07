@@ -1,0 +1,693 @@
+<!--
+  檔案 File：base.html
+  中文：網頁共用版型：分頁列、深色模式、字型（標楷體＋Times New Roman）、監測站機器魚小鯛（可拖曳，眼睛燈號＝監測站狀態，點它問問題）
+  English: Shared page layout: tab bar, dark mode, fonts
+  執行／位置 Usage：Django 模板
+-->
+{% load static %}<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<title>{{ title }}</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+	// 主題：網址 ?theme=dark / light 優先，其次是上次選擇（存在瀏覽器），預設淺色
+	(function () {
+		let t = new URLSearchParams(location.search).get('theme');
+		if (t !== 'dark' && t !== 'light') { try { t = localStorage.getItem('aifish-theme'); } catch (e) { t = null; } }
+		if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+	})();
+</script>
+<!-- jQuery、Chart.js 放在 public/vendor/，樹莓派沒有外網時也能正常顯示 -->
+<script src="{% static 'vendor/jquery.min.js' %}"></script>
+<script>
+	// Django 的 POST 需帶 CSRF token，統一由 jQuery 附加
+	$.ajaxSetup({ headers: { 'X-CSRFToken': '{{ csrf_token }}' } });
+</script>
+<style>
+	/* ================= 設計語彙：淺色水文儀表 =================
+	   底色：霧藍＋淡淡的量測格線；面板：白底、上緣一道水色細線、左下／右下兩個刻度角。
+	   色彩：深海藍字、深水色強調；狀態色與麵包板 LED 一致（綠＝可信、琥珀＝注意、紅＝異常）。
+	   字體：中文標楷體、英文與數字 Times New Roman（與專題報告書相同；字型清單 Times 在前，中文自動落到標楷體）。
+	   樹莓派顯示標楷體：sudo apt install fonts-arphic-ukai */
+	:root {
+		--bg: #EEF3F7; --grid: rgba(16, 41, 61, .045);
+		--panel: #FFFFFF; --panel-2: #F5F8FB;
+		--line: #D5E0E8; --line-2: #B4C6D4;
+		--ink: #10293D; --ink-2: #3E5A70; --ink-3: #6E8597;
+		--accent: #0B7A8C; --accent-soft: #E3F2F4; --accent-2: #1E5AA8;
+		--ok: #1E8E4E; --ok-soft: #E4F4EA; --warn: #B7791F; --warn-soft: #FBF1DE; --err: #C0392B; --err-soft: #FBE7E5;
+		--kai: "Times New Roman", "Liberation Serif", "DFKai-SB", "BiauKai", "標楷體", "TW-MOE-Std-Kai", "教育部標準楷書", "TW-Kai", "AR PL UKai TW", "AR PL UKai TW MBE", serif;
+		--num: "Times New Roman", "Liberation Serif", "Tinos", "DejaVu Serif", serif;
+		--head-h: 64px; --rail-w: 52px;
+	}
+	* { box-sizing: border-box; }
+	body {
+		margin: 0; color: var(--ink); font-family: var(--kai); font-size: 18px; line-height: 1.6;
+		background-color: var(--bg);
+		background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+		background-size: 32px 32px;
+		min-height: 100vh;
+	}
+	button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+	.num { font-family: var(--num); font-variant-numeric: tabular-nums; }
+	.muted { color: var(--ink-2); } .faint { color: var(--ink-3); }
+	.ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); } .info { color: var(--accent-2); }
+	@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+	/* ---------- 上方導覽列 ---------- */
+	.site-head { position: sticky; top: 0; z-index: 30; height: var(--head-h); display: flex; align-items: stretch; gap: 22px;
+		padding: 0 22px; background: rgba(255,255,255,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+	.brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; color: var(--ink); text-decoration: none; }
+	.brand-mark { width: 30px; height: 30px; flex: none; }
+	.brand b { font-size: 24px; letter-spacing: .1em; }
+	.site-nav { display: flex; align-items: stretch; gap: 4px; position: relative; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+	.site-nav::-webkit-scrollbar { display: none; }
+	.site-nav a { display: flex; align-items: center; padding: 0 16px; font-size: 20px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+	.site-nav a:hover { color: var(--ink); }
+	.site-nav a.active { color: var(--accent); font-weight: bold; }
+	.site-nav a:focus-visible { outline: 3px solid var(--accent-2); outline-offset: -6px; border-radius: 6px; }
+	/* 水位線：滑到目前分頁底下的波浪線 */
+	.waterline { position: absolute; bottom: 0; height: 8px; left: 0; width: 0; pointer-events: none; transition: left .3s ease, width .3s ease;
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 5 Q6 0 12 5 T24 5' fill='none' stroke='%230B7A8C' stroke-width='2.4'/%3E%3C/svg%3E") repeat-x left bottom / 24px 8px; }
+	.head-right { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+	.clock { font-size: 22px; color: var(--ink-2); }
+
+	/* ---------- 左右切換箭頭（直排顯示上一頁／下一頁名稱） ---------- */
+	.rail { position: fixed; top: calc(var(--head-h) + 16px); bottom: 16px; width: var(--rail-w); z-index: 20; display: flex; flex-direction: column;
+		align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.72);
+		color: var(--ink-2); cursor: pointer; padding: 10px 0; transition: background .15s, color .15s, border-color .15s; }
+	.rail.prev { left: 10px; border-radius: 0 14px 14px 0; } .rail.next { right: 10px; border-radius: 14px 0 0 14px; }
+	.rail:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+	.rail:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+	.rail svg { width: 26px; height: 26px; flex: none; }
+	.rail .rail-name { writing-mode: vertical-rl; text-orientation: upright; font-size: 19px; letter-spacing: .2em; }
+
+	/* ---------- 頁面 ---------- */
+	.main { padding: 22px calc(var(--rail-w) + 28px) 40px; max-width: 1500px; margin: 0 auto; }
+	.page { display: none; }
+	.page.active { display: block; animation: pageIn .25s ease; }
+	@keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+	.page-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 16px; }
+	.page-title h1 { margin: 0; font-size: 30px; letter-spacing: .08em; }
+	.page-title p { margin: 0; color: var(--ink-3); font-size: 17px; }
+
+	/* ---------- 面板：白底＋上緣水色線＋刻度角 ---------- */
+	.panel { position: relative; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 4px; }
+	.panel::before, .panel::after { content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none; }
+	.panel::before { left: -1px; bottom: -1px; border-left: 2px solid var(--line-2); border-bottom: 2px solid var(--line-2); }
+	.panel::after { right: -1px; bottom: -1px; border-right: 2px solid var(--line-2); border-bottom: 2px solid var(--line-2); }
+	.panel-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 12px 18px 10px; border-bottom: 1px solid var(--line); }
+	.panel-head h2 { margin: 0; font-size: 21px; letter-spacing: .05em; }
+	.panel-head .sub { margin-left: auto; font-size: 16px; color: var(--ink-3); }
+	.panel-body { padding: 14px 18px 16px; }
+
+	/* ---------- 按鈕、標籤、分段切換 ---------- */
+	.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 8px 20px;
+		border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; font-size: 18px; }
+	.btn:hover { border-color: var(--accent); color: var(--accent); }
+	.btn:focus-visible, input:focus-visible, select:focus-visible, .seg button:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+	.btn:disabled { opacity: .45; cursor: not-allowed; }
+	.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: bold; }
+	.btn-primary:hover { background: #096776; color: #fff; }
+	.btn-sm { min-height: 38px; padding: 4px 14px; font-size: 17px; }
+	.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px; border-radius: 999px; font-size: 16px; border: 1px solid var(--line-2); color: var(--ink-2); background: var(--panel); white-space: nowrap; }
+	.chip.ok { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+	.chip.warn { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+	.chip.err { color: var(--err); border-color: var(--err); background: var(--err-soft); }
+	.chip.info { color: var(--accent-2); border-color: var(--accent-2); background: #E6EEF8; }
+	.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; background: var(--panel); }
+	.seg button { border: 0; background: transparent; padding: 6px 20px; min-height: 44px; cursor: pointer; color: var(--ink-2); }
+	.seg button + button { border-left: 1px solid var(--line-2); }
+	.seg button.active { background: var(--accent); color: #fff; font-weight: bold; }
+
+	@media (max-width: 1000px) {
+		:root { --rail-w: 40px; --head-h: 58px; }
+		body { font-size: 17px; }
+		.brand b { font-size: 20px; }
+		.site-nav a { padding: 0 10px; font-size: 18px; }
+		.clock { display: none; }
+		.main { padding: 14px calc(var(--rail-w) + 16px) 28px; }
+		.page-title h1 { font-size: 25px; }
+		.page-title p { font-size: 15px; }
+		.rail { top: calc(var(--head-h) + 10px); bottom: 10px; }
+		.rail.prev { left: 4px; } .rail.next { right: 4px; }
+		.rail .rail-name { font-size: 16px; }
+	}
+	@media (max-width: 820px) {
+		.brand b { display: none; }
+		.site-head { gap: 10px; padding: 0 10px; }
+	}
+	/* 手機（來賓掃 QR Code）：分頁列獨立一整排、左右箭頭收起（改用左右滑或點分頁），內容用滿寬度 */
+	@media (max-width: 700px) {
+		.site-head { flex-wrap: wrap; height: auto; padding: 6px 10px 0; gap: 6px 10px; }
+		.brand { min-height: 44px; }
+		.head-right { margin-left: auto; gap: 8px; }
+		.site-nav { order: 3; flex: 0 0 100%; height: 46px; }
+		.site-nav a { padding: 0 12px; font-size: 17px; }
+		.rail { display: none; }
+		.main { padding: 12px 10px 96px; }
+		.page-title h1 { font-size: 24px; }
+		.panel-head { padding: 10px 12px 8px; }
+		.panel-head h2 { font-size: 19px; }
+		.panel-body { padding: 12px; }
+		.theme-btn { padding: 4px 10px; }
+	}
+
+	/* ================= 深色模式（科技深藍）：右上角「深色／淺色」按鈕切換，選擇會記住 ================= */
+	html[data-theme="dark"] {
+		color-scheme: dark;
+		--bg: #061426; --grid: rgba(92, 200, 255, .05);
+		--panel: #0B1F38; --panel-2: #102A4A;
+		--line: #1F4670; --line-2: #2C5582;
+		--ink: #E4EEF9; --ink-2: #A6BCD6; --ink-3: #7F97B4;
+		--accent: #22C7E0; --accent-soft: #0E3550; --accent-2: #5AA9FF;
+		--ok: #3DDC97; --ok-soft: rgba(61,220,151,.14); --warn: #F5B54A; --warn-soft: rgba(245,181,74,.14); --err: #FF6B7D; --err-soft: rgba(255,107,125,.14);
+	}
+	html[data-theme="dark"] body { background-image: radial-gradient(1000px 520px at 10% -10%, rgba(34,199,224,.10), transparent 60%),
+		linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+		background-size: auto, 32px 32px, 32px 32px; }
+	html[data-theme="dark"] .site-head { background: rgba(6,20,38,.92); box-shadow: 0 2px 16px rgba(0,0,0,.35); }
+	html[data-theme="dark"] .rail { background: rgba(11,31,56,.82); }
+	html[data-theme="dark"] .chip.info { background: rgba(90,169,255,.16); }
+	html[data-theme="dark"] .btn-primary { color: #04121F; }
+	html[data-theme="dark"] .btn-primary:hover { background: #18A9C2; color: #04121F; }
+	html[data-theme="dark"] .seg button.active { color: #04121F; }
+	.theme-btn { min-height: 40px; padding: 4px 14px; font-size: 17px; }
+	.theme-btn svg { width: 18px; height: 18px; flex: none; }
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="site-head">
+	<a class="brand" href="#" data-goto="0" aria-label="魚池現場監測站，回到第一頁">
+		<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+			<circle cx="16" cy="16" r="14.5" fill="none" stroke="#0B7A8C" stroke-width="2"/>
+			<path d="M7 17c3-5 9-6 14-2l4-3v8l-4-3c-5 4-11 3-14 0z" fill="#0B7A8C"/>
+			<circle cx="12" cy="15.5" r="1.3" fill="#fff"/>
+		</svg>
+		<b>魚池現場監測站</b>
+	</a>
+	<nav class="site-nav" id="site_nav" aria-label="頁面"><span class="waterline" id="waterline"></span></nav>
+	<div class="head-right">{% block head_right %}{% endblock %}<button type="button" class="btn theme-btn" id="theme_btn" aria-pressed="false"></button><span id="clock" class="clock num">--:--:--</span></div>
+</header>
+
+<button class="rail prev" id="rail_prev" type="button" aria-label="上一頁">
+	<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+	<span class="rail-name" id="rail_prev_name"></span>
+</button>
+<button class="rail next" id="rail_next" type="button" aria-label="下一頁">
+	<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+	<span class="rail-name" id="rail_next_name"></span>
+</button>
+
+<main class="main">{% block content %}{% endblock %}</main>
+
+<script>
+	/* 分頁切換：上方文字分頁、左右箭頭、鍵盤 ←／→、觸控左右滑；網址 #代號 記住目前頁面 */
+	const Pager = (function(){
+		const pages = Array.from(document.querySelectorAll('.page'));
+		const nav = document.getElementById('site_nav'), line = document.getElementById('waterline');
+		const links = pages.map((p, i) => {
+			const a = document.createElement('a');
+			a.href = '#' + p.id; a.textContent = p.dataset.title; a.dataset.goto = i;
+			nav.appendChild(a); return a;
+		});
+		let cur = 0; const listeners = [];
+		function moveLine(){
+			const a = links[cur]; if (!a) return;
+			line.style.left = (a.offsetLeft + 10) + 'px'; line.style.width = Math.max(24, a.offsetWidth - 20) + 'px';
+		}
+		function go(i, save){
+			if (!pages.length) return;
+			cur = (i + pages.length) % pages.length;
+			pages.forEach((p, k) => p.classList.toggle('active', k === cur));
+			links.forEach((a, k) => { a.classList.toggle('active', k === cur); if (k === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+			const prev = pages[(cur - 1 + pages.length) % pages.length], next = pages[(cur + 1) % pages.length];
+			document.getElementById('rail_prev_name').textContent = prev.dataset.title;
+			document.getElementById('rail_next_name').textContent = next.dataset.title;
+			document.getElementById('rail_prev').setAttribute('aria-label', '上一頁：' + prev.dataset.title);
+			document.getElementById('rail_next').setAttribute('aria-label', '下一頁：' + next.dataset.title);
+			if (save !== false) history.replaceState(null, '', '#' + pages[cur].id);
+			links[cur].scrollIntoView({block: 'nearest', inline: 'nearest'});
+			moveLine(); window.scrollTo({top: 0});
+			listeners.forEach(fn => fn(pages[cur].id));
+		}
+		document.addEventListener('click', e => {
+			const t = e.target.closest('[data-goto]'); if (!t) return;
+			e.preventDefault(); go(Number(t.dataset.goto));
+		});
+		document.getElementById('rail_prev').onclick = () => go(cur - 1);
+		document.getElementById('rail_next').onclick = () => go(cur + 1);
+		document.addEventListener('keydown', e => {
+			if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+			if (e.key === 'ArrowLeft') go(cur - 1); else if (e.key === 'ArrowRight') go(cur + 1);
+		});
+		let sx = null, sy = null;
+		document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+		document.addEventListener('touchend', e => {
+			if (sx === null) return;
+			const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+			if (Math.abs(dx) > 80 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+		}, {passive: true});
+		window.addEventListener('resize', moveLine);
+		const start = pages.findIndex(p => '#' + p.id === location.hash);
+		go(start < 0 ? 0 : start, false);
+		if (document.fonts) document.fonts.ready.then(moveLine);   // 字型載入後重新對齊水位線
+		return { go, onChange: fn => listeners.push(fn), current: () => pages[cur].id };
+	})();
+	/* 深色／淺色切換：記住選擇，並通知頁面重畫圖表（themechange 事件） */
+	(function(){
+		const btn = document.getElementById('theme_btn');
+		const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>';
+		const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>';
+		const dark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+		function render(){
+			btn.innerHTML = dark() ? SUN + '淺色' : MOON + '深色';
+			btn.title = dark() ? '切換成淺色介面' : '切換成深色（科技深藍）介面';
+			btn.setAttribute('aria-pressed', dark() ? 'true' : 'false');
+		}
+		btn.addEventListener('click', () => {
+			if (dark()) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'dark');
+			try { localStorage.setItem('aifish-theme', dark() ? 'dark' : 'light'); } catch (e) { /* 無痕視窗等情況：不記住也照常切換 */ }
+			render(); document.dispatchEvent(new Event('themechange'));
+		});
+		render();
+	})();
+	function tick(){ document.getElementById('clock').textContent = new Date().toLocaleTimeString('zh-TW', {hour12: false}); }
+	tick(); setInterval(tick, 1000);
+</script>
+{% block scripts %}{% endblock %}
+<script>
+{% verbatim %}
+/* ============================================================================
+ * AI 導覽機器魚 RoboFish（儀表板與現場監測站共用元件，兩邊程式碼相同）
+ *   ・可拖曳：滑鼠或手指拖到任何位置，位置記在瀏覽器；鍵盤選到它時可用方向鍵移動
+ *   ・點一下打開對話卡：快捷問題按鈕＋文字輸入，依關鍵字從本機知識庫回答（離線運作，不連網路、不用金鑰）
+ *   ・眼睛 LED 顏色＝系統狀態：綠＝正常、黃＝注意、紅＝異常、藍＝進行中、灰＝離線
+ *   ・切換頁面或狀態改變時，旁邊冒出一句提示（可在對話卡按「安靜」關掉）
+ *   ・手機上對話卡改成從畫面下方滑出，不擋住主畫面
+ * 用法：new RoboFish({ key, name, title, status(), kb:[{q, k:[關鍵字], a()}], chips:[q…], greet() })
+ * ========================================================================== */
+(function () {
+    'use strict';
+    const CSS = `
+.rf{position:fixed;z-index:850;left:0;top:0;width:92px;height:70px;touch-action:none;user-select:none;-webkit-user-select:none}
+.rf-btn{position:absolute;inset:0;border:0;padding:0;background:none;cursor:grab;border-radius:40px;filter:drop-shadow(0 6px 12px rgba(12,43,78,.28))}
+.rf-btn:focus-visible{outline:3px solid #1E5AA8;outline-offset:4px}
+.rf.drag .rf-btn{cursor:grabbing}
+.rf-btn svg{width:100%;height:100%;display:block;overflow:visible}
+.rf-bob{animation:rfBob 3.4s ease-in-out infinite;transform-origin:60px 42px}
+.rf.drag .rf-bob{animation:none;transform:rotate(-6deg) scale(1.06)}
+.rf-prop{animation:rfProp .38s linear infinite;transform-origin:11px 42px;transform-box:view-box}
+.rf-ant{animation:rfAnt 1.6s ease-in-out infinite}
+.rf-eye{fill:var(--rf-led);transition:fill .3s}
+.rf-eyeglow{fill:var(--rf-led);opacity:.35;animation:rfGlow 2s ease-in-out infinite}
+.rf.talk .rf-eyeglow{animation-duration:.6s}
+.rf-badge{position:absolute;right:2px;top:0;width:14px;height:14px;border-radius:50%;background:#E0263F;border:2px solid #fff;display:none}
+.rf.alert .rf-badge{display:block;animation:rfPing 1.2s ease-out infinite}
+.rf-hint{position:absolute;bottom:76px;right:0;width:max-content;max-width:min(300px,78vw);padding:9px 30px 9px 13px;border-radius:12px;
+ background:#fff;color:#10293D;border:1px solid #B4C6D4;box-shadow:0 8px 22px rgba(12,43,78,.18);font-size:16px;line-height:1.5;cursor:pointer;
+ opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s,transform .2s}
+.rf-hint.show{opacity:1;transform:none;pointer-events:auto}
+.rf-hint::after{content:'';position:absolute;bottom:-7px;right:34px;width:12px;height:12px;background:inherit;border-right:1px solid #B4C6D4;border-bottom:1px solid #B4C6D4;transform:rotate(45deg)}
+.rf.left .rf-hint{right:auto;left:0}.rf.left .rf-hint::after{right:auto;left:34px}
+.rf.low .rf-hint{bottom:auto;top:76px}.rf.low .rf-hint::after{bottom:auto;top:-7px;transform:rotate(225deg)}
+.rf-hint .x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:18px;color:#6E8597;cursor:pointer;line-height:1}
+.rf-panel{position:fixed;z-index:860;width:370px;max-width:calc(100vw - 20px);height:min(540px,calc(100vh - 100px));display:none;flex-direction:column;
+ background:#fff;color:#10293D;border:1px solid #B4C6D4;border-top:4px solid var(--rf-led);border-radius:14px;box-shadow:0 18px 48px rgba(12,43,78,.26);overflow:hidden;font-size:17px}
+.rf-panel.open{display:flex;animation:rfIn .18s ease-out}
+.rf-head{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-bottom:1px solid #D5E0E8;cursor:grab;touch-action:none}
+.rf-head svg{width:40px;height:30px;flex:none}
+.rf-who{flex:1;min-width:0;line-height:1.25}
+.rf-who b{display:block;font-size:17px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-who span{display:flex;align-items:center;gap:6px;font-size:14px;color:#3E5A70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-who i{width:9px;height:9px;border-radius:50%;background:var(--rf-led);flex:none}
+.rf-tool{border:1px solid #D5E0E8;background:#F5F8FB;color:#3E5A70;border-radius:8px;min-width:38px;height:34px;padding:0 9px;cursor:pointer;font-size:14px}
+.rf-tool:hover{border-color:#0B7A8C;color:#0B7A8C}
+.rf-log{flex:1;overflow-y:auto;padding:12px 12px 4px;display:flex;flex-direction:column;gap:8px;background:#F5F8FB}
+.rf-msg{max-width:88%;padding:8px 12px;border-radius:12px;line-height:1.55;white-space:pre-line;word-break:break-word}
+.rf-msg.bot{align-self:flex-start;background:#fff;border:1px solid #D5E0E8;border-top-left-radius:4px}
+.rf-msg.me{align-self:flex-end;background:#0B7A8C;color:#fff;border-top-right-radius:4px}
+.rf-msg.typing{color:#6E8597;letter-spacing:.2em}
+.rf-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rf-acts button{border:1px solid #0B7A8C;background:#E3F2F4;color:#0B7A8C;border-radius:999px;padding:3px 12px;font-size:15px;cursor:pointer}
+.rf-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid #D5E0E8;scrollbar-width:thin}
+.rf-chips button{flex:none;border:1px solid #B4C6D4;background:#fff;color:#10293D;border-radius:999px;padding:4px 12px;font-size:15px;cursor:pointer;white-space:nowrap}
+.rf-chips button:hover{border-color:#0B7A8C;color:#0B7A8C}
+.rf-ask{display:flex;gap:6px;padding:8px 10px 10px}
+.rf-ask input{flex:1;min-width:0;height:40px;border:1px solid #B4C6D4;border-radius:10px;padding:0 12px;font-size:16px;background:#fff;color:#10293D}
+.rf-ask input:focus-visible,.rf-chips button:focus-visible,.rf-tool:focus-visible,.rf-acts button:focus-visible{outline:3px solid #1E5AA8;outline-offset:1px}
+.rf-ask button{border:0;background:#0B7A8C;color:#fff;border-radius:10px;padding:0 16px;font-size:16px;cursor:pointer}
+@media (max-width:640px){
+ .rf{width:72px;height:55px}.rf-hint{bottom:60px;font-size:15px}.rf.low .rf-hint{top:60px}
+ .rf-panel{left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%;max-width:none;height:min(72vh,560px);border-radius:16px 16px 0 0;font-size:16px}
+}
+html[data-theme="dark"] .rf-hint,html[data-theme="dark"] .rf-panel{background:#0B1F38;color:#E4EEF9;border-color:#2C5582}
+html[data-theme="dark"] .rf-log{background:#061426}
+html[data-theme="dark"] .rf-msg.bot,html[data-theme="dark"] .rf-chips button,html[data-theme="dark"] .rf-ask input{background:#102A4A;color:#E4EEF9;border-color:#2C5582}
+html[data-theme="dark"] .rf-head,html[data-theme="dark"] .rf-chips{border-color:#1F4670}
+html[data-theme="dark"] .rf-who span{color:#A6BCD6}
+html[data-theme="dark"] .rf-tool{background:#102A4A;border-color:#2C5582;color:#A6BCD6}
+html[data-theme="dark"] .rf-acts button{background:#0E3550;color:#22C7E0;border-color:#22C7E0}
+@keyframes rfBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-2deg)}}
+@keyframes rfProp{0%{transform:scaleY(1)}50%{transform:scaleY(.2)}100%{transform:scaleY(1)}}
+@keyframes rfAnt{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes rfGlow{0%,100%{opacity:.2}50%{opacity:.55}}
+@keyframes rfPing{0%{box-shadow:0 0 0 0 rgba(224,38,63,.6)}100%{box-shadow:0 0 0 12px rgba(224,38,63,0)}}
+@keyframes rfIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rf-bob,.rf-prop,.rf-ant,.rf-eyeglow,.rf.alert .rf-badge{animation:none}}`;
+
+    // 機器魚外型：金屬魚身＋分段裝甲、圓窗眼睛（LED 顯示狀態）、頭頂天線、尾巴螺旋槳
+    const FISH = (uid) => `
+<svg viewBox="0 0 120 84" aria-hidden="true"><defs>
+ <linearGradient id="rfb${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6F3F7"/><stop offset=".55" stop-color="#9FC6D3"/><stop offset="1" stop-color="#4F8597"/></linearGradient>
+ <linearGradient id="rff${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FA2B8"/><stop offset="1" stop-color="#0B6E80"/></linearGradient></defs>
+<g class="rf-bob">
+ <line x1="72" y1="18" x2="76" y2="6" stroke="#4F6B7A" stroke-width="2.4" stroke-linecap="round"/><circle class="rf-ant" cx="76.5" cy="5" r="3.6" fill="var(--rf-led)"/>
+ <path d="M52 22 Q64 8 82 20 Z" fill="url(#rff${uid})"/>
+ <path d="M54 62 Q64 76 78 63 Z" fill="url(#rff${uid})"/>
+ <rect x="15" y="38" width="10" height="8" rx="2" fill="#4F6B7A"/>
+ <g class="rf-prop"><ellipse cx="11" cy="42" rx="4.5" ry="15" fill="url(#rff${uid})" opacity=".92"/></g>
+ <circle cx="11" cy="42" r="2.6" fill="#2E4756"/>
+ <path d="M24 42 Q30 19 66 18 Q104 18 110 42 Q104 66 66 66 Q30 65 24 42 Z" fill="url(#rfb${uid})" stroke="#3E6576" stroke-width="2"/>
+ <path d="M44 22 Q38 42 44 63 M60 19 Q54 42 60 66" fill="none" stroke="#3E6576" stroke-width="1.6" opacity=".55"/>
+ <circle cx="36" cy="33" r="1.6" fill="#3E6576"/><circle cx="36" cy="51" r="1.6" fill="#3E6576"/>
+ <rect x="62" y="48" width="22" height="7" rx="3.5" fill="#1B3A4A" opacity=".85"/>
+ <rect x="65" y="50" width="4" height="3" rx="1" fill="var(--rf-led)"/><rect x="71" y="50" width="4" height="3" rx="1" fill="var(--rf-led)" opacity=".6"/><rect x="77" y="50" width="4" height="3" rx="1" fill="var(--rf-led)" opacity=".3"/>
+ <circle cx="91" cy="36" r="11" fill="#1B3A4A" stroke="#E6F3F7" stroke-width="2.5"/>
+ <circle class="rf-eyeglow" cx="91" cy="36" r="10"/>
+ <circle class="rf-eye" cx="92.5" cy="36" r="5.2"/><circle cx="94.5" cy="33.8" r="1.6" fill="#fff"/>
+ <path d="M100 52 Q105 50 108 46" fill="none" stroke="#3E6576" stroke-width="2" stroke-linecap="round"/>
+</g></svg>`;
+
+    const LED = { ok: '#22C55E', warn: '#F5B21B', err: '#EF3B4F', info: '#2F8CF0', off: '#9AA9B6' };
+    const reduce = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const norm = s => String(s || '').toLowerCase().replace(/[\s，。、？！?!,.~「」『』（）()：:；;]/g, '');
+    let uidSeq = 0;
+
+    function RoboFish(opt) {
+        this.o = Object.assign({ key: 'robofish', name: '小鯛', title: 'AI 導覽機器魚', chips: [], kb: [], poll: 2000 }, opt);
+        this.uid = ++uidSeq;
+        this.muted = this._load('mute') === '1';
+        this.level = 'off'; this.statusText = '';
+        if (!document.getElementById('rf-style')) {
+            const st = document.createElement('style'); st.id = 'rf-style'; st.textContent = CSS; document.head.appendChild(st);
+        }
+        this._build();
+        this._place(this._loadPos());
+        this._refresh();
+        setInterval(() => this._refresh(), this.o.poll);
+        window.addEventListener('resize', () => { this._place(this.pos); if (this.panel.classList.contains('open')) this._placePanel(); });
+    }
+
+    RoboFish.prototype._load = function (k) { try { return localStorage.getItem(this.o.key + '-' + k); } catch (e) { return null; } };
+    RoboFish.prototype._save = function (k, v) { try { localStorage.setItem(this.o.key + '-' + k, v); } catch (e) { /* 無痕模式：不記住也照常運作 */ } };
+
+    RoboFish.prototype._build = function () {
+        const o = this.o;
+        const el = this.el = document.createElement('div');
+        el.className = 'rf'; el.setAttribute('data-tour', 'robofish');
+        el.innerHTML = `<div class="rf-hint" role="status"><span class="t"></span><button class="x" type="button" aria-label="關閉提示">×</button></div>
+            <button class="rf-btn" type="button" aria-haspopup="dialog" aria-expanded="false"
+              aria-label="${o.title}${o.name}：點一下提問，可拖曳移動，選取後可用方向鍵移動">${FISH(this.uid)}</button><span class="rf-badge"></span>`;
+        document.body.appendChild(el);
+        this.btn = el.querySelector('.rf-btn'); this.hint = el.querySelector('.rf-hint');
+
+        const p = this.panel = document.createElement('section');
+        p.className = 'rf-panel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', o.title + o.name);
+        p.innerHTML = `<div class="rf-head">${FISH(this.uid + 100)}<div class="rf-who"><b>${o.name}・${o.title}</b><span><i></i><em class="st"></em></span></div>
+              <button class="rf-tool mute" type="button"></button><button class="rf-tool close" type="button" aria-label="關閉對話">×</button></div>
+            <div class="rf-log" aria-live="polite"></div>
+            <div class="rf-chips" role="group" aria-label="快捷問題"></div>
+            <form class="rf-ask"><input type="text" maxlength="80" aria-label="輸入問題" placeholder="${o.placeholder || '問我系統的事…'}"><button type="submit">問</button></form>`;
+        document.body.appendChild(p);
+        this.log = p.querySelector('.rf-log');
+        this._muteLabel();
+        o.chips.forEach(q => {
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = q;
+            b.onclick = () => this.ask(q); p.querySelector('.rf-chips').appendChild(b);
+        });
+        p.querySelector('.close').onclick = () => this.close();
+        p.querySelector('.mute').onclick = () => { this.muted = !this.muted; this._save('mute', this.muted ? '1' : '0'); this._muteLabel(); };
+        p.querySelector('.rf-ask').onsubmit = e => { e.preventDefault(); const i = e.target.querySelector('input'); if (i.value.trim()) { this.ask(i.value.trim()); i.value = ''; } };
+        p.addEventListener('keydown', e => { if (e.key === 'Escape') { this.close(); this.btn.focus(); } e.stopPropagation(); });
+        this.hint.querySelector('.x').onclick = e => { e.stopPropagation(); this.hideHint(); };
+        this.hint.onclick = () => { this.hideHint(); this.open(); };
+
+        // 拖曳：移動超過 6px 才算拖曳，否則當作點一下（開關對話卡）
+        let start = null;
+        const down = e => {
+            if (e.button != null && e.button !== 0) return;
+            start = { x: e.clientX, y: e.clientY, l: this.pos.x, t: this.pos.y, moved: false, id: e.pointerId };
+            this.btn.setPointerCapture && this.btn.setPointerCapture(e.pointerId);
+        };
+        const move = e => {
+            if (!start) return;
+            const dx = e.clientX - start.x, dy = e.clientY - start.y;
+            if (!start.moved && Math.hypot(dx, dy) < 6) return;
+            start.moved = true; el.classList.add('drag'); this.hideHint();
+            this._place({ x: start.l + dx, y: start.t + dy }, true);
+        };
+        const up = () => {
+            if (!start) return;
+            const moved = start.moved; start = null; el.classList.remove('drag');
+            if (moved) { this._save('pos', JSON.stringify(this._rel())); if (this.panel.classList.contains('open')) this._placePanel(); }
+            else this.toggle();
+        };
+        this.btn.addEventListener('pointerdown', down);
+        this.btn.addEventListener('pointermove', move);
+        this.btn.addEventListener('pointerup', up);
+        this.btn.addEventListener('pointercancel', () => { start = null; el.classList.remove('drag'); });
+        this.btn.addEventListener('click', e => e.preventDefault());
+        this.btn.addEventListener('keydown', e => {
+            const step = e.shiftKey ? 80 : 24, d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+            if (d) { e.preventDefault(); e.stopPropagation(); this._place({ x: this.pos.x + d[0], y: this.pos.y + d[1] }); this._save('pos', JSON.stringify(this._rel())); }
+            else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); this.toggle(); }
+        });
+        // 不讓拖曳魚的手勢被頁面當成「左右滑換頁」
+        ['touchstart', 'touchend'].forEach(t => { el.addEventListener(t, e => e.stopPropagation(), { passive: true }); p.addEventListener(t, e => e.stopPropagation(), { passive: true }); });
+        // 對話卡標題列也能拖（桌機）
+        const head = p.querySelector('.rf-head'); let hs = null;
+        head.addEventListener('pointerdown', e => { if (e.target.closest('button') || window.innerWidth <= 640) return; const r = p.getBoundingClientRect(); hs = { x: e.clientX - r.left, y: e.clientY - r.top }; head.setPointerCapture(e.pointerId); });
+        head.addEventListener('pointermove', e => { if (!hs) return; p.style.left = Math.max(4, Math.min(innerWidth - p.offsetWidth - 4, e.clientX - hs.x)) + 'px'; p.style.top = Math.max(4, Math.min(innerHeight - p.offsetHeight - 4, e.clientY - hs.y)) + 'px'; });
+        head.addEventListener('pointerup', () => { hs = null; });
+    };
+
+    RoboFish.prototype._muteLabel = function () {
+        const b = this.panel.querySelector('.mute');
+        b.textContent = this.muted ? '提示：關' : '提示：開';
+        b.title = this.muted ? '目前不會主動冒出提示，點一下打開' : '切換頁面或狀態改變時會冒出提示，點一下關閉';
+    };
+
+    // 位置：存成畫面比例，換解析度或旋轉手機也會在相同相對位置；預設右下角
+    RoboFish.prototype._loadPos = function () {
+        try { const r = JSON.parse(this._load('pos')); if (r && r.rx != null) return { x: r.rx * (innerWidth - this.el.offsetWidth), y: r.ry * (innerHeight - this.el.offsetHeight) }; } catch (e) { /* 沒存過 */ }
+        const m = typeof this.o.margin === 'function' ? this.o.margin() : (this.o.margin || 22);   // 預設離右下角的距離（避開兩側換頁箭頭）
+        return { x: innerWidth - this.el.offsetWidth - m, y: innerHeight - this.el.offsetHeight - 22 };
+    };
+    RoboFish.prototype._rel = function () {
+        return { rx: this.pos.x / Math.max(1, innerWidth - this.el.offsetWidth), ry: this.pos.y / Math.max(1, innerHeight - this.el.offsetHeight) };
+    };
+    RoboFish.prototype._place = function (p) {
+        const w = this.el.offsetWidth, h = this.el.offsetHeight;
+        const x = Math.max(4, Math.min(innerWidth - w - 4, p.x)), y = Math.max(4, Math.min(innerHeight - h - 4, p.y));
+        this.pos = { x, y };
+        this.el.style.transform = `translate(${x}px, ${y}px)`;
+        this.el.classList.toggle('left', x < innerWidth / 2);
+        this.el.classList.toggle('low', y < 170);
+    };
+    RoboFish.prototype._placePanel = function () {
+        const p = this.panel;
+        if (innerWidth <= 640) { p.style.left = p.style.top = ''; return; }
+        const pw = p.offsetWidth, ph = p.offsetHeight, fw = this.el.offsetWidth;
+        let x = this.pos.x < innerWidth / 2 ? this.pos.x + fw + 10 : this.pos.x - pw - 10;
+        if (x < 4 || x + pw > innerWidth - 4) x = Math.max(4, Math.min(innerWidth - pw - 4, this.pos.x + fw / 2 - pw / 2));
+        let y = this.pos.y + this.el.offsetHeight - ph;
+        y = Math.max(4, Math.min(innerHeight - ph - 4, y));
+        p.style.left = x + 'px'; p.style.top = y + 'px';
+    };
+
+    RoboFish.prototype.open = function () {
+        this.hideHint();
+        this.panel.classList.add('open'); this.btn.setAttribute('aria-expanded', 'true');
+        this._placePanel();
+        if (!this.log.childElementCount) this.say(this.o.greet ? this.o.greet() : '你好，我是' + this.o.name + '。');
+        setTimeout(() => { if (innerWidth > 640) this.panel.querySelector('.rf-ask input').focus({ preventScroll: true }); }, 50);
+    };
+    RoboFish.prototype.close = function () { this.panel.classList.remove('open'); this.btn.setAttribute('aria-expanded', 'false'); };
+    RoboFish.prototype.toggle = function () { this.panel.classList.contains('open') ? this.close() : this.open(); };
+
+    // 對話：使用者文字一律用 textContent 顯示（不當 HTML 解析）
+    RoboFish.prototype._msg = function (cls, text, acts) {
+        const d = document.createElement('div'); d.className = 'rf-msg ' + cls; d.textContent = text;
+        if (acts && acts.length) {
+            const a = document.createElement('div'); a.className = 'rf-acts';
+            acts.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.label; b.onclick = () => { x.run(); }; a.appendChild(b); });
+            d.appendChild(a);
+        }
+        this.log.appendChild(d);
+        while (this.log.childElementCount > 40) this.log.firstElementChild.remove();
+        this.log.scrollTop = this.log.scrollHeight;
+        return d;
+    };
+    RoboFish.prototype.say = function (ans) {
+        const r = typeof ans === 'string' ? { text: ans } : (ans || { text: '' });
+        this._msg('bot', r.text, r.actions);
+    };
+    RoboFish.prototype.ask = function (q) {
+        if (!this.panel.classList.contains('open')) this.open();
+        this._msg('me', q);
+        let routed = null;
+        try { routed = this.o.route ? this.o.route(q) : null; } catch (e) { routed = null; }   // 例如「帶我去某一頁」：先處理動作
+        const hit = routed ? { a: () => routed } : this.match(q);
+        const t = this._msg('bot typing', '…');
+        this.el.classList.add('talk');
+        setTimeout(() => {
+            t.remove(); this.el.classList.remove('talk');
+            let r;
+            try { r = hit ? hit.a(q) : null; } catch (e) { r = null; }
+            this.say(r || (this.o.fallback ? this.o.fallback(q) : '這題我還不會，換個說法或點下面的按鈕試試。'));
+        }, reduce() ? 0 : 380);
+    };
+    // 關鍵字比對：每命中一個關鍵字加分（越長的關鍵字分數越高），取最高分；快捷問題文字完全相同時直接命中
+    RoboFish.prototype.match = function (q) {
+        const n = norm(q); let best = null, score = 0;
+        this.o.kb.forEach(item => {
+            if (item.q && norm(item.q) === n) { best = item; score = 999; return; }
+            let s = 0; (item.k || []).forEach(k => { if (n.includes(norm(k))) s += 1 + norm(k).length * .3; });
+            if (s > score) { score = s; best = item; }
+        });
+        return score > 0 ? best : null;
+    };
+
+    RoboFish.prototype.showHint = function (text, ms) {
+        if (this.muted || this.panel.classList.contains('open') || !text) return;
+        this.hint.querySelector('.t').textContent = text;
+        this.hint.classList.add('show');
+        clearTimeout(this._ht); this._ht = setTimeout(() => this.hideHint(), ms || 7000);
+    };
+    RoboFish.prototype.hideHint = function () { this.hint.classList.remove('show'); };
+
+    // 狀態：o.status() 回傳 {level:'ok'|'warn'|'err'|'info'|'off', text, alert:是否閃紅點, hint:狀態改變時要說的話}
+    RoboFish.prototype._refresh = function () {
+        let s = null;
+        try { s = this.o.status ? this.o.status() : null; } catch (e) { s = null; }
+        if (!s) return;
+        const lv = LED[s.level] ? s.level : 'off';
+        [this.el, this.panel].forEach(x => x.style.setProperty('--rf-led', LED[lv]));
+        this.panel.querySelector('.st').textContent = s.text || '';
+        this.el.classList.toggle('alert', !!s.alert);
+        this.btn.title = (s.text ? s.text + '｜' : '') + '點我提問，可拖曳';
+        const sig = lv + '|' + (s.sig || s.text);
+        if (this._sig && sig !== this._sig && s.hint) this.showHint(s.hint);
+        this._sig = sig; this.level = lv;
+    };
+    RoboFish.prototype.hide = function (yes) { this.el.style.display = yes ? 'none' : ''; if (yes) { this.close(); this.hideHint(); } };
+
+    window.RoboFish = RoboFish;
+})();
+
+/* ===== 監測站的導覽機器魚：每 4 秒讀本站 /api/fish/status 與 /api/hw，用眼睛燈號顯示系統狀態並回答問題 ===== */
+(function () {
+    if (!window.RoboFish) return;
+    let st = null, hw = null, lastOk = 0;
+    const f1 = v => (v == null || isNaN(v)) ? '—' : Number(v).toFixed(1);
+    const CODE = {
+        trusted:      { lv: 'ok',   say: '估測可信：樣本足夠、體型正常，綠燈恆亮，可以依結果投餵。' },
+        insufficient: { lv: 'warn', say: '樣本不足：合格的魚還不夠多，估測還不可信，黃燈雙閃、暫停投餵。' },
+        measuring:    { lv: 'info', say: '量測中：Unity 正在收集這一批的樣本，黃燈流水，完成後會自動判斷。' },
+        waiting:      { lv: 'warn', say: '等待資料：還沒收到新的批次結果，黃燈呼吸。' },
+        abnormal:     { lv: 'err',  say: '體型異常：平均體長超出正常範圍，紅燈快閃，請檢查畫面或魚群。' },
+    };
+    async function poll() {
+        try {
+            const [a, b] = await Promise.all([fetch('/api/fish/status', { cache: 'no-store' }), fetch('/api/hw', { cache: 'no-store' })]);
+            st = await a.json(); hw = await b.json(); lastOk = Date.now();
+        } catch (e) { /* 監測站本身連不到：狀態顯示離線 */ }
+    }
+    poll(); setInterval(poll, 4000);
+    const pages = () => Array.from(document.querySelectorAll('.page')).map((p, i) => ({ i, id: p.id, t: p.dataset.title }));
+    const pager = () => (typeof Pager !== 'undefined' ? Pager : null);   // base.html 的分頁控制（const 宣告，不在 window 上）
+    const goPage = id => { const p = pages().find(x => x.id === id); if (p && pager()) pager().go(p.i); };
+    const pageAct = (id, label) => ({ label, run: () => goPage(id) });
+    const feeding = () => !!(hw && ((hw.feeder && hw.feeder.busy) || (hw.rgb && hw.rgb.busy)));
+
+    const kb = [
+        { q: '現在狀態？', k: ['現在', '狀態', '可信', '結果', '目前', '怎麼樣', '正常嗎'],
+          a: () => {
+              if (!st) return '還在讀取，請稍候幾秒。';
+              if (st.error) return '讀不到專題後端（電腦）：' + st.error + '\n請確認電腦上的後端已啟動，並在「系統設定」檢查後端網址。';
+              const L = st.latest || {}, s = st.status || {};
+              return `${s.label || '—'}：${s.advice || ''}\n最新一批：${L.name || '—'}${L.rep ? '（第 ' + L.rep + ' 輪）' : ''}，平均體長 ${f1(L.mean_len)} cm、平均體重 ${f1(L.mean_wt)} g、估計總重 ${f1(L.total_kg)} kg，合格樣本 ${L.n_samples ?? '—'}／${(st.config || {}).min_samples ?? 30}。\n最後讀取：${st.checked_at || '—'}`;
+          } },
+        { q: '燈號是什麼意思？', k: ['燈', '燈號', 'led', '綠燈', '黃燈', '紅燈', '閃', '顏色'],
+          a: () => ({ text: '麵包板 8 顆 LED 跟畫面上的警示燈同步：\n綠燈恆亮＝估測可信\n黃燈雙閃＝樣本不足\n黃燈流水＝量測中\n黃燈呼吸＝等待資料\n紅燈快閃＝體型異常\n投餵時 RGB 亮藍燈並發出「叮咚」，狀態改變時蜂鳴器會響一聲。' + (st && st.led && st.led.message ? `\n現在：${st.led.message}` : ''), actions: [pageAct('status', '看警示燈')] }) },
+        { q: '怎麼投餵？', k: ['投餵', '餵', '飼料', '馬達', 'sg90', '投多少'],
+          a: () => {
+              const p = st && st.feed_plan, cfg = (st && st.config) || {};
+              let t = '只有「估測可信」才投餵：投餵量 ＝ 估計總重 × 投餵率（依平均體重查 FAO 吳郭魚投餵表），樹莓派送指令給 Arduino，SG90 馬達每轉一次約 ' + (cfg.grams_per_turn ?? 5) + ' g。';
+              if (p) t += `\n這一批：應投 ${f1(p.grams)} g，轉 ${p.turns} 次（實投 ${f1(p.dispensed)} g）${p.capped ? '，超過單次上限，其餘分次' : ''}。`;
+              t += cfg.auto_feed && cfg.mode === 'auto' ? '\n目前是自動模式：可信時會自動投餵。' : '\n目前不會自動投餵（手動模式或未勾選自動投餵）。';
+              if (feeding()) t += '\n馬達正在轉！';
+              return { text: t, actions: [pageAct('feed', '前往投餵頁')] };
+          } },
+        { q: '硬體狀態？', k: ['硬體', '樹莓派', 'arduino', '序列埠', '蜂鳴器', 'rgb', '設備', '接線'],
+          a: () => {
+              if (!st) return '還在讀取，請稍候幾秒。';
+              const c = st.config || {}, led = st.led || {};
+              return `監測程式：${st.monitor_running ? '執行中' : '停止'}（每 10 秒讀一次後端）\n運作模式：${c.mode === 'auto' ? '自動' : '手動'}\nLED：${led.message || '—'}${led.time ? '（' + led.time + '）' : ''}\n投餵器：${c.feeder_mode === 'serial' ? 'Arduino 序列埠 ' + (c.serial_port || '') : '樹莓派 GPIO18'}，${hw && hw.feeder && hw.feeder.busy ? '轉動中' : '待機'}\nRGB 藍燈：${hw && hw.rgb && hw.rgb.busy ? '亮（投餵中）' : '待機'}`;
+          } },
+        { q: 'AI 畫面怎麼看？', k: ['畫面', '框', '灰框', '彩色', 'unity', 'yolo', '即時', '非即時'],
+          a: () => ({ text: '畫面是電腦上的 Unity 虛擬魚池送給 YOLOv8 偵測的最新一幀：\n彩色框＝列入量測（L_ 體長、W_ 體重、信心度）；Black_Tilapia＝黑色吳郭魚、Red_Tilapia＝紅色吳郭魚\n灰框＝被擋住、斜對鏡頭或體長不合理，不列入\n畫面變暗寫「非即時」＝Unity 沒在送畫面，顯示的是最後一幀。', actions: [pageAct('vision', '看 AI 畫面與體長分布')] }) },
+        { q: '這是什麼？', k: ['這是什麼', '監測站', '介紹', '做什麼', '用途', '功能'],
+          a: () => '這是魚池現場監測站（樹莓派）。它每 10 秒向專題後端讀取最新一批的整批估測結果，判斷估測是否可信：可信就亮綠燈、可以投餵；不可信就亮黃燈或紅燈並暫停投餵，避免依錯誤的估測餵魚。你用手機掃 QR Code 看到的就是這個畫面。' },
+        { q: '批次趨勢', k: ['趨勢', '歷史', '紀錄', '每批', '批次'],
+          a: () => ({ text: '每完成一批記錄一筆：平均體長、樣本數與當時的可信度（點的顏色）。', actions: [pageAct('trend', '前往批次趨勢')] }) },
+        { q: '這是誰做的？', k: ['誰做', '專題', '組員', '作者', '題目', '指導', '老師'],
+          a: () => '「基於 AI 影像辨識之虛擬魚隻體型估測與智慧監測系統」，文化大學資工系 B05 組專題（張育嘉、猶韋森），指導教授楊泰寧博士。' },
+    ];
+
+    const rf = window.stationRobo = new RoboFish({
+        key: 'station-robofish', name: '小鯛', title: '監測站機器魚',
+        placeholder: '問我，例如：燈號是什麼意思？',
+        kb, poll: 1500, margin: () => innerWidth > 700 ? 84 : 14,
+        route: q => {
+            if (!/帶我|前往|切到|跳到|打開|去|看看/.test(q)) return null;
+            const p = pages().find(x => q.includes(x.t));
+            if (!p) return null;
+            goPage(p.id); return `已切到「${p.t}」。`;
+        },
+        chips: ['現在狀態？', '燈號是什麼意思？', '怎麼投餵？', 'AI 畫面怎麼看？', '硬體狀態？', '這是什麼？'],
+        greet: () => {
+            const s = st && st.status;
+            return '你好，我是監測站機器魚小鯛，我的眼睛燈號就是監測站狀態（綠＝可信、黃＝注意、藍＝量測或投餵中、紅＝異常）。' + (s ? `\n現在：${s.label}。` : '') + '\n點下面的按鈕或打字問我；拖曳可以把我移開。';
+        },
+        fallback: () => '這題我還不會。我懂監測站的事：現在狀態、燈號、投餵、AI 畫面、硬體……點下面的按鈕試試。',
+        status: () => {
+            if (!st) return { level: 'off', text: '讀取中…' };
+            if (Date.now() - lastOk > 15000) return { level: 'off', text: '監測站連線中斷', alert: true, hint: '我連不到監測站了，請確認樹莓派與網路。' };
+            if (feeding()) return { level: 'info', text: '投餵中（馬達轉動、RGB 藍燈）', hint: '正在投餵！RGB 藍燈亮、SG90 馬達在轉。' };
+            if (st.error) return { level: 'err', text: '讀不到專題後端', alert: true, hint: '讀不到電腦上的專題後端，請確認後端已啟動。' };
+            const s = st.status || {}, c = CODE[s.code] || { lv: 'info', say: s.advice };
+            return { level: c.lv, text: s.label || '—', alert: c.lv === 'err', sig: s.code, hint: c.say };
+        },
+    });
+    // 換頁時說一句這頁在做什麼
+    if (pager() && pager().onChange) {
+        const TALK = { status: '這頁是即時狀態：左邊 AI 畫面、右邊估測可信度與四項讀數，下方是警示燈。',
+            vision: '這頁是 AI 畫面：Unity 虛擬魚池的偵測畫面與最新一批的體長分布。', feed: '這頁是投餵：投餵量怎麼算、投餵器動畫與紀錄。',
+            trend: '這頁是批次趨勢：每一批的平均體長與可信度。', system: '這頁是系統設定：參數、燈號測試與事件紀錄。' };
+        pager().onChange(id => rf.showHint((TALK[id] || '') + '有問題點我。', 6000));
+    }
+    try {
+        if (!localStorage.getItem('station-robofish-hello')) {
+            setTimeout(() => { rf.showHint('嗨，我是監測站機器魚小鯛！我的眼睛燈號＝監測站狀態，點我問問題。', 9000); localStorage.setItem('station-robofish-hello', '1'); }, 2500);
+        }
+    } catch (e) { /* 無痕模式 */ }
+})();
+
+{% endverbatim %}
+</script>
+</body>
+</html>

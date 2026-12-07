@@ -1,0 +1,133 @@
+<!--
+  檔案 File：_unity_view.html
+  中文：Unity 偵測畫面元件：彩色框＝列入量測、灰框＝不列入
+  English: Unity detection view component: colour box = measured, grey box = excluded
+  執行／位置 Usage：被 fishpond.html 引入
+-->
+{% comment %}
+Unity 虛擬魚池畫面（共用片段）：
+  每秒向本站 /api/fish/frame 讀取專題後端最新一幀（Unity 送去給 YOLOv8 偵測的畫面），
+  在 canvas 上畫出偵測框與估測體長。影像由本站代理，平板／手機不必直接連電腦。
+  四邊實線框＋標籤（與 Unity、Dashboard 一致）：Black_Tilapia（深灰框）／Red_Tilapia（紅框），L_體長 W_體重 信心度；
+  不列入量測的框（信心度不足、姿態不正、體長不合理）畫灰色細框、不標數字。
+  畫面為 Unity 另送的高畫質畫面（與 Game 畫面同比例），canvas 依影像比例縮放，不留黑邊。
+  即時判斷：Unity 每秒送一幀；最新一幀超過 10 秒（或來自模擬餵送器）就標示「非即時」並把畫面變暗，
+  避免把舊畫面誤當成現場即時畫面。
+{% endcomment %}
+<style>
+	.uv-canvas { display: block; width: 100%; height: auto; background: transparent; border-radius: 4px; }
+	.uv-msg { margin-top: 8px; font-size: 16px; color: var(--ink-3); }
+	.uv-info { font-size: 16px; color: var(--ink-3); }
+</style>
+<section class="panel">
+	<div class="panel-head">
+		<h2>Unity 虛擬魚池</h2>
+		<span id="uv_badge" class="chip">讀取中</span>
+		<span id="uv_info" class="sub uv-info num"></span>
+	</div>
+	<div class="panel-body">
+		<canvas id="uv_canvas" class="uv-canvas" aria-label="Unity 虛擬魚池 YOLOv8 偵測畫面"></canvas>
+		<div id="uv_msg" class="uv-msg">讀取中…</div>
+	</div>
+</section>
+<script>
+	(function(){
+		const canvas = document.getElementById('uv_canvas'), ctx = canvas.getContext('2d');
+		const img = new Image();
+		const KAI = getComputedStyle(document.documentElement).getPropertyValue('--kai');
+		let lastId = null, meta = null, busy = false;
+		canvas.width = 640; canvas.height = 360;
+		// 同一個畫面也顯示在「即時狀態」頁（data-uv-mirror 畫布、data-uv-badge／msg／info 文字）
+		const all = (id, attr) => [document.getElementById(id), ...document.querySelectorAll('[' + attr + ']')].filter(Boolean);
+		const msg = t => { all('uv_msg', 'data-uv-msg').forEach(e => e.textContent = t); };
+		function badge(text, cls){ all('uv_badge', 'data-uv-badge').forEach(b => { b.textContent = text; b.className = 'chip ' + cls; }); }
+		const info = t => { all('uv_info', 'data-uv-info').forEach(e => e.textContent = t); };
+		function mirror(){
+			document.querySelectorAll('canvas[data-uv-mirror]').forEach(m => {
+				if (m.width !== canvas.width || m.height !== canvas.height) { m.width = canvas.width; m.height = canvas.height; }
+				m.getContext('2d').drawImage(canvas, 0, 0);
+			});
+		}
+		// 畫面實際顯示寬度（看得到的那一個）：手機上畫面窄，標籤字要放大、只標最大的幾尾，才看得清楚
+		const shownW = () => Math.max(0, ...[canvas, ...document.querySelectorAll('canvas[data-uv-mirror]')].map(c => c.clientWidth || 0));
+
+		function placeholder(text){
+			canvas.width = 640; canvas.height = 360;
+			ctx.fillStyle = '#1B2A38'; ctx.fillRect(0, 0, 640, 360);
+			ctx.fillStyle = '#C9D6E0'; ctx.font = '22px ' + getComputedStyle(document.documentElement).getPropertyValue('--kai'); ctx.textAlign = 'center';
+			ctx.fillText(text, 320, 185); ctx.textAlign = 'start';
+			mirror();
+		}
+
+		function draw(){
+			canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+			ctx.drawImage(img, 0, 0);
+			const sx = img.naturalWidth / (meta.img_w || img.naturalWidth), sy = img.naturalHeight / (meta.img_h || img.naturalHeight);
+			ctx.lineWidth = Math.max(2, canvas.width / 320);
+			const vw = shownW() || 900, k = canvas.width / vw;              // 畫布像素 ÷ 顯示像素
+			const fs = Math.max(13, Math.round(canvas.width / 58), Math.round(12 * k)), LH = fs + 6, lw = Math.max(ctx.lineWidth, 2 * k), placed = [];
+			ctx.lineWidth = lw;
+			const hit = a => placed.some(b => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h);
+			ctx.font = `bold ${fs}px "Times New Roman", serif`;
+			const COL = { black: '#22262D', white: '#FF4D6D' }, TAG = { black: 'Black_Tilapia', white: 'Red_Tilapia' };   // 與 Unity、Dashboard 一致
+			// 列入量測（信心度夠、側面姿態、校正後體長合理）→ 彩色實線框＋L_ W_；不列入 → 灰色細框、不標數字（與專題後端、儀表板一致）
+			const okOf = d => d.ok != null ? !!d.ok : !!(d.length_cm && (!d.range || d.range === 'ok'));
+			const dets = meta.detections.filter(d => d.bbox).sort((a, b) => okOf(a) - okOf(b));   // 灰框先畫，彩色框在上
+			const crowd = dets.length > 5;
+			// 窄螢幕（手機）：只標面積最大的 5 尾列入量測的魚，其餘只畫框，標籤才不會疊成一團
+			const area = d => (d.bbox[2] - d.bbox[0]) * (d.bbox[3] - d.bbox[1]);
+			const labelSet = vw < 560 ? new Set(dets.filter(okOf).sort((a, b) => area(b) - area(a)).slice(0, 5)) : null;
+			dets.forEach(d => {
+				const ok = okOf(d), [x1, y1, x2, y2] = d.bbox, c = ok ? (COL[d.species] || COL.white) : 'rgba(150,162,175,.9)';
+				const x = x1 * sx, y = y1 * sy, w = (x2 - x1) * sx, h = (y2 - y1) * sy;
+				if (ok) { ctx.lineWidth = lw + 2; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeRect(x, y, w, h); }   // 白邊
+				ctx.lineWidth = ok ? lw : Math.max(1, lw / 2); ctx.strokeStyle = c; ctx.strokeRect(x, y, w, h);               // 四邊實線框
+			});
+			dets.slice().reverse().forEach(d => {
+				const ok = okOf(d);
+				if (!ok && crowd) return;                       // 魚多時，不列入的框不加標籤
+				if (labelSet && ok && !labelSet.has(d)) return;
+				const [x1, y1, x2, y2] = d.bbox, c = ok ? (COL[d.species] || COL.white) : 'rgba(90,100,112,.85)';
+				const x = x1 * sx, y = y1 * sy, w = (x2 - x1) * sx, h = (y2 - y1) * sy;
+				const parts = [TAG[d.species] || 'Tilapia'];
+				if (ok) parts.push(`L_${Number(d.len_c ?? d.length_cm).toFixed(1)}cm`, `W_${Math.round(d.wt_c ?? d.weight_g)}g`);
+				const cf = d.conf ?? d.confidence; if (cf != null) parts.push(Number(cf).toFixed(2));
+				const t = parts.join(' '), tw = ctx.measureText(t).width + 8;
+				const tx = Math.max(0, Math.min(x - lw / 2, canvas.width - tw));
+				const cands = [y - LH - 1, y + h + 1];                         // 先放框上方，被擋就放框下方，再往外疊，避免標籤互蓋
+				for (let k = 1; k <= 6; k++) cands.push(y - LH - 1 - k * (LH + 1), y + h + 1 + k * (LH + 1));
+				let ty = cands.find(t => t >= 0 && t + LH <= canvas.height && !hit({ x: tx, y: t, w: tw, h: LH }));
+				if (ty === undefined) ty = Math.max(0, y - LH - 1);
+				placed.push({ x: tx, y: ty, w: tw, h: LH });
+				ctx.fillStyle = c; ctx.fillRect(tx, ty, tw, LH);
+				ctx.fillStyle = '#fff'; ctx.fillText(t, tx + 4, ty + LH - 5);
+			});
+			if (!meta.live) {                               // 非即時：畫面變暗＋大字標示
+				ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+				ctx.textAlign = 'center'; ctx.fillStyle = '#ffd43b';
+				ctx.font = `bold ${Math.max(20, canvas.width / 20)}px ${KAI}`;
+				ctx.fillText(meta.source === 'mock' ? '模擬餵送器畫面（非 Unity）' : '非即時畫面', canvas.width / 2, canvas.height / 2 - 6);
+				ctx.fillStyle = '#fff'; ctx.font = `${Math.max(15, canvas.width / 36)}px ${KAI}`;
+				ctx.fillText(`最後一幀：${meta.time}`, canvas.width / 2, canvas.height / 2 + 26);
+				ctx.textAlign = 'start';
+			}
+			mirror();
+		}
+		img.onload = draw;
+
+		function poll(){
+			if (busy) return; busy = true;
+			$.getJSON('{% url "api_fish_frame" %}').done(function(d){
+				if (d.status === 'offline') { badge('後端離線', 'err'); placeholder('讀不到專題後端'); msg('請確認電腦上的後端已啟動、後端網址正確'); return; }
+				if (d.status !== 'ok') { badge('沒有畫面', ''); placeholder('尚無 Unity 畫面'); msg('請在電腦上開 Unity 按 Play'); return; }
+				meta = d;
+				info(`${d.time}　偵測 ${d.detections.length} 尾`);
+				if (d.live) { badge('● Unity 即時', 'ok'); msg('Black_Tilapia＝黑色吳郭魚、Red_Tilapia＝紅色吳郭魚；彩色框＝列入量測（L_ 體長、W_ 體重、信心度），灰框＝不列入'); }
+				else if (d.source === 'mock') { badge('模擬餵送器', 'warn'); msg('目前是模擬餵送器的畫面，不是 Unity；要看 Unity 請關掉模擬餵送器視窗'); }
+				else { badge('非即時', 'warn'); msg(`Unity 沒有在送畫面，顯示的是 ${d.time} 的最後一幀；請在電腦上開 Unity 按 Play`); }
+				if (d.id !== lastId) { lastId = d.id; img.src = d.img; } else if (img.complete && img.naturalWidth) { draw(); }
+			}).fail(() => { badge('讀取失敗', 'err'); msg('監測站讀取失敗'); }).always(() => busy = false);
+		}
+		poll(); setInterval(poll, 1000);
+	})();
+</script>
