@@ -1,0 +1,8 @@
+path: D:\AI_Fish_完整系統\6_資料集_Datasets\真實端資料集_RealTilapia
+train: train/images
+val: valid/images
+test: test/images
+nc: 2
+names:
+- Black_Tilapia
+- Red_Tilapia

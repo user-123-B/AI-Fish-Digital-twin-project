@@ -1,0 +1,3 @@
+﻿fish_id,species,total_length_cm,standard_length_cm,weight_g,photo_file,camera_distance_cm,date,place,notes
+B01,black,24.5,20.1,268,B01.jpg,50,2026-10-18,傳統市場,範例列，請刪除
+R01,red,26.0,21.3,305,R01.jpg,50,2026-10-18,超市,範例列，請刪除
