@@ -1,0 +1,487 @@
+<mxfile host="Electron" agent="AI-Fish" pages="2">
+  <diagram name="容器化部署架構" id="container_arch">
+    <mxGraphModel dx="3229" dy="1171" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="956" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="f_cloud" parent="1" style="rounded=1;arcSize=8;dashed=1;dashPattern=8 6;strokeWidth=2;strokeColor=#78909C;fillColor=#FAFBFC;" value="" vertex="1">
+          <mxGeometry height="150" width="800" x="330" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="f_pc" parent="1" style="rounded=1;arcSize=3;dashed=1;dashPattern=8 6;strokeWidth=2;strokeColor=#5C6BC0;fillColor=#F5F8FF;" value="" vertex="1">
+          <mxGeometry height="670" width="1240" x="20" y="252" as="geometry" />
+        </mxCell>
+        <mxCell id="f_k8s" parent="1" style="rounded=1;arcSize=3;dashed=1;dashPattern=8 6;strokeWidth=2;strokeColor=#26A69A;fillColor=#EEF8F6;" value="" vertex="1">
+          <mxGeometry height="598" width="970" x="270" y="278" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cloud" parent="1" style="rounded=1;arcSize=20;html=1;whiteSpace=wrap;strokeColor=#424242;strokeWidth=1.5;fillColor=#FFFFFF;fontStyle=1;fontFamily=標楷體;fontSize=20;" value="雲端映像倉庫" vertex="1">
+          <mxGeometry height="40" width="190" x="345" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="t_pc" parent="1" style="rounded=1;arcSize=20;html=1;whiteSpace=wrap;strokeColor=#424242;strokeWidth=1.5;fillColor=#FFFFFF;fontStyle=1;fontFamily=標楷體;fontSize=20;" value="開發電腦（&lt;font face=&quot;Times New Roman&quot;&gt;Windows&lt;/font&gt;＋&lt;font face=&quot;Times New Roman&quot;&gt;Docker Desktop&lt;/font&gt;）" vertex="1">
+          <mxGeometry height="44" width="440" x="400" y="902" as="geometry" />
+        </mxCell>
+        <mxCell id="t_k8s" parent="1" style="rounded=1;arcSize=20;html=1;whiteSpace=wrap;strokeColor=#424242;strokeWidth=1.5;fillColor=#FFFFFF;fontStyle=1;fontFamily=標楷體;fontSize=20;" value="&lt;font face=&quot;Times New Roman&quot;&gt;Kubernetes &lt;/font&gt;叢集&lt;font face=&quot;Times New Roman&quot;&gt; docker-desktop&lt;/font&gt;／&lt;font face=&quot;Times New Roman&quot;&gt;namespace aifish&lt;/font&gt;" vertex="1">
+          <mxGeometry height="40" width="520" x="700" y="292" as="geometry" />
+        </mxCell>
+        <mxCell id="n_hub" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iOTgiIHJ4PSI0MiIgcnk9IjEyIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cGF0aCBkPSJNMjggODQgYTE2IDE2IDAgMCAxIDQtMzEgYTIyIDIyIDAgMCAxIDQxLTggYTE3IDE3IDAgMCAxIDI1IDE1IGExMyAxMyAwIDAgMSAtNCAyNCBaIiBmaWxsPSIjRTNGMkZEIiBzdHJva2U9IiM5MENBRjkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0yOCA4NCBhMTYgMTYgMCAwIDEgLTYtMTAgTDk0IDc0IGExMyAxMyAwIDAgMSAwIDEwIFoiIGZpbGw9IiNCQkRFRkIiLz48cG9seWdvbiBwb2ludHM9IjM3LjUsNjcuMCA1MS4zLDc1LjAgNTEuMyw2My4wIDM3LjUsNTUuMCIgZmlsbD0iIzFFODhFNSIgLz48cG9seWdvbiBwb2ludHM9IjYxLjcsNjkuMCA1MS4zLDc1LjAgNTEuMyw2My4wIDYxLjcsNTcuMCIgZmlsbD0iIzE1NjVDMCIgLz48cG9seWdvbiBwb2ludHM9IjQ3LjksNDkuMCA2MS43LDU3LjAgNTEuMyw2My4wIDM3LjUsNTUuMCIgZmlsbD0iIzY0QjVGNiIgLz48cG9seWdvbiBwb2ludHM9IjU0LjgsNzcuMCA2OC43LDg1LjAgNjguNyw3My4wIDU0LjgsNjUuMCIgZmlsbD0iIzFFODhFNSIgLz48cG9seWdvbiBwb2ludHM9Ijc5LjEsNzkuMCA2OC43LDg1LjAgNjguNyw3My4wIDc5LjEsNjcuMCIgZmlsbD0iIzE1NjVDMCIgLz48cG9seWdvbiBwb2ludHM9IjY1LjIsNTkuMCA3OS4xLDY3LjAgNjguNyw3My4wIDU0LjgsNjUuMCIgZmlsbD0iIzY0QjVGNiIgLz48cG9seWdvbiBwb2ludHM9IjQ2LjEsNjAuMCA2MC4wLDY4LjAgNjAuMCw1Ni4wIDQ2LjEsNDguMCIgZmlsbD0iIzFFODhFNSIgLz48cG9seWdvbiBwb2ludHM9IjcwLjQsNjIuMCA2MC4wLDY4LjAgNjAuMCw1Ni4wIDcwLjQsNTAuMCIgZmlsbD0iIzE1NjVDMCIgLz48cG9seWdvbiBwb2ludHM9IjU2LjUsNDIuMCA3MC40LDUwLjAgNjAuMCw1Ni4wIDQ2LjEsNDguMCIgZmlsbD0iIzY0QjVGNiIgLz48L3N2Zz4=;" value="" vertex="1">
+          <mxGeometry height="170" width="170" x="620" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;Docker Hub&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;bobbq/aifish-backend:1.0&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="768" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="n_cli" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iMTAwIiByeD0iNDAiIHJ5PSIxMSIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjE0Ii8+PHBvbHlnb24gcG9pbnRzPSIyOC44LDc2LjAgODcuNywxMTAuMCA4Ny43LDYyLjAgMjguOCwyOC4wIiBmaWxsPSIjMjYzMjM4IiAvPjxwb2x5Z29uIHBvaW50cz0iOTIuOSwxMDcuMCA4Ny43LDExMC4wIDg3LjcsNjIuMCA5Mi45LDU5LjAiIGZpbGw9IiMzNzQ3NEYiIC8+PHBvbHlnb24gcG9pbnRzPSIzNC4wLDI1LjAgOTIuOSw1OS4wIDg3LjcsNjIuMCAyOC44LDI4LjAiIGZpbGw9IiM0NTVBNjQiIC8+PHBvbHlnb24gcG9pbnRzPSIzMi4zLDc0LjAgODQuMiwxMDQuMCA4NC4yLDY0LjAgMzIuMywzNC4wIiBmaWxsPSIjMTAyMDI3IiAvPjxwb2x5bGluZSBwb2ludHM9IjM3LjUsNDUuMCA0NC40LDU0LjAgMzcuNSw1NS4wIiBmaWxsPSJub25lIiBzdHJva2U9IiM2OUYwQUUiIHN0cm9rZS13aWR0aD0iMyIvPjxsaW5lIHgxPSI0Ny45IiB5MT0iNjMuMCIgeDI9IjYxLjciIHkyPSI3MS4wIiBzdHJva2U9IiM2OUYwQUUiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg==;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="60" y="356" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="命令列&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;docker&lt;/font&gt;／&lt;font face=&quot;Times New Roman&quot;&gt;kubectl&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="160" x="30" y="296" as="geometry" />
+        </mxCell>
+        <mxCell id="n_img" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iOTYiIHJ4PSI0MCIgcnk9IjEzIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cG9seWdvbiBwb2ludHM9IjIwLjIsNzUuMCA3OS4xLDEwOS4wIDc5LjEsNzkuMCAyMC4yLDQ1LjAiIGZpbGw9IiMxRTg4RTUiIC8+PHBvbHlnb24gcG9pbnRzPSI5OS44LDk3LjAgNzkuMSwxMDkuMCA3OS4xLDc5LjAgOTkuOCw2Ny4wIiBmaWxsPSIjMTU2NUMwIiAvPjxwb2x5Z29uIHBvaW50cz0iNDAuOSwzMy4wIDk5LjgsNjcuMCA3OS4xLDc5LjAgMjAuMiw0NS4wIiBmaWxsPSIjNjRCNUY2IiAvPjxsaW5lIHgxPSIyNi43IiB5MT0iNzUuOCIgeDI9IjI2LjciIHkyPSI1MS44IiBzdHJva2U9IiMwRDQ3QTEiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIuNDUiLz48bGluZSB4MT0iMzMuMiIgeTE9Ijc5LjYiIHgyPSIzMy4yIiB5Mj0iNTUuNiIgc3Ryb2tlPSIjMEQ0N0ExIiBzdHJva2Utd2lkdGg9IjEuMiIgb3BhY2l0eT0iLjQ1Ii8+PGxpbmUgeDE9IjM5LjgiIHkxPSI4My4zIiB4Mj0iMzkuOCIgeTI9IjU5LjMiIHN0cm9rZT0iIzBENDdBMSIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9Ii40NSIvPjxsaW5lIHgxPSI0Ni4zIiB5MT0iODcuMSIgeDI9IjQ2LjMiIHkyPSI2My4xIiBzdHJva2U9IiMwRDQ3QTEiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIuNDUiLz48bGluZSB4MT0iNTIuOSIgeTE9IjkwLjkiIHgyPSI1Mi45IiB5Mj0iNjYuOSIgc3Ryb2tlPSIjMEQ0N0ExIiBzdHJva2Utd2lkdGg9IjEuMiIgb3BhY2l0eT0iLjQ1Ii8+PGxpbmUgeDE9IjU5LjQiIHkxPSI5NC43IiB4Mj0iNTkuNCIgeTI9IjcwLjciIHN0cm9rZT0iIzBENDdBMSIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9Ii40NSIvPjxsaW5lIHgxPSI2Ni4wIiB5MT0iOTguNCIgeDI9IjY2LjAiIHkyPSI3NC40IiBzdHJva2U9IiMwRDQ3QTEiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIuNDUiLz48bGluZSB4MT0iNzIuNSIgeTE9IjEwMi4yIiB4Mj0iNzIuNSIgeTI9Ijc4LjIiIHN0cm9rZT0iIzBENDdBMSIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9Ii40NSIvPjxsaW5lIHgxPSI5Mi45IiB5MT0iOTguMCIgeDI9IjkyLjkiIHkyPSI3NC4wIiBzdHJva2U9IiMwRDQ3QTEiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIuNSIvPjxsaW5lIHgxPSI4Ni4wIiB5MT0iMTAyLjAiIHgyPSI4Ni4wIiB5Mj0iNzguMCIgc3Ryb2tlPSIjMEQ0N0ExIiBzdHJva2Utd2lkdGg9IjEuMiIgb3BhY2l0eT0iLjUiLz48cmVjdCB4PSI2NiIgeT0iNzgiIHdpZHRoPSI0NCIgaGVpZ2h0PSIyMiIgcng9IjUiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSI2OC41IiB5PSI4MC41IiB3aWR0aD0iMzkiIGhlaWdodD0iMTciIHJ4PSIzLjUiIGZpbGw9IiMxRTg4RTUiLz48dGV4dCB4PSI4OCIgeT0iOTMuNSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIxMiIgZmlsbD0iI2ZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SU1HPC90ZXh0Pjwvc3ZnPg==;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="60" y="556" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="本機映像&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;aifish-backend:1.0&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="-40" y="658" as="geometry" />
+        </mxCell>
+        <mxCell id="n_unity" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSItMTUuOCAtMzAuMCAxMDcuNSAxMDcuNSI+PGVsbGlwc2UgY3g9IjQwLjgiIGN5PSI1OC4wIiByeD0iMjkuOSIgcnk9IjE2LjUiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii4xNCIvPjxwb2x5Z29uIHBvaW50cz0iMjAuMCw1My4wIDQ2LjAsNjguMCA0Ni4wLDY1LjAgMjAuMCw1MC4wIiBmaWxsPSIjNTQ2RTdBIiAvPjxwb2x5Z29uIHBvaW50cz0iNjEuNiw1OS4wIDQ2LjAsNjguMCA0Ni4wLDY1LjAgNjEuNiw1Ni4wIiBmaWxsPSIjNDU1QTY0IiAvPjxwb2x5Z29uIHBvaW50cz0iMzUuNiw0MS4wIDYxLjYsNTYuMCA0Ni4wLDY1LjAgMjAuMCw1MC4wIiBmaWxsPSIjNzg5MDlDIiAvPjxwb2x5Z29uIHBvaW50cz0iMzYuNSw1Mi41IDQxLjcsNTUuNSA0MS43LDM3LjUgMzYuNSwzNC41IiBmaWxsPSIjNjA3RDhCIiAvPjxwb2x5Z29uIHBvaW50cz0iNDUuMSw1My41IDQxLjcsNTUuNSA0MS43LDM3LjUgNDUuMSwzNS41IiBmaWxsPSIjNDU1QTY0IiAvPjxwb2x5Z29uIHBvaW50cz0iMzkuOSwzMi41IDQ1LjEsMzUuNSA0MS43LDM3LjUgMzYuNSwzNC41IiBmaWxsPSIjOTBBNEFFIiAvPjxwb2x5Z29uIHBvaW50cz0iNS4zLDI1LjUgNjUuOSw2MC41IDY1LjksMTAuNSA1LjMsLTI0LjUiIGZpbGw9IiMzNzQ3NEYiIC8+PHBvbHlnb24gcG9pbnRzPSI3MC4yLDU4LjAgNjUuOSw2MC41IDY1LjksMTAuNSA3MC4yLDguMCIgZmlsbD0iIzI2MzIzOCIgLz48cG9seWdvbiBwb2ludHM9IjkuNiwtMjcuMCA3MC4yLDguMCA2NS45LDEwLjUgNS4zLC0yNC41IiBmaWxsPSIjNzg5MDlDIiAvPjxnIHRyYW5zZm9ybT0ibWF0cml4KDAuODY2MCAwLjUwMDAgMCAxLjAwMDAgNS4zMCAtMjQuNTApIj48cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iNjQiIGhlaWdodD0iNDQiIGZpbGw9IiNmZmYiLz48c3ZnIHg9IjMiIHk9IjMiIHdpZHRoPSI2NCIgaGVpZ2h0PSI0NCIgdmlld0JveD0iMCAwIDY0IDQ0IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNDQiIGZpbGw9IiM0RkMzRjciLz48cmVjdCB5PSIyNCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjIwIiBmaWxsPSIjMDI4OEQxIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOCAxNikgc2NhbGUoMC44KSI+PHBhdGggZD0iTTAgMCBDOCAtOSAyNCAtOSAzMiAwIEMyNCA5IDggOSAwIDAgWiIgZmlsbD0iIzI2MzIzOCIvPjxwYXRoIGQ9Ik0wIDAgTC05IC03IEwtNyAwIEwtOSA3IFoiIGZpbGw9IiMyNjMyMzgiLz48Y2lyY2xlIGN4PSIyNSIgY3k9Ii0xLjUiIHI9IjEuOCIgZmlsbD0iI2ZmZiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNCAzMikgc2NhbGUoMC45KSI+PHBhdGggZD0iTTAgMCBDOCAtOSAyNCAtOSAzMiAwIEMyNCA5IDggOSAwIDAgWiIgZmlsbD0iI0U1MzkzNSIvPjxwYXRoIGQ9Ik0wIDAgTC05IC03IEwtNyAwIEwtOSA3IFoiIGZpbGw9IiNFNTM5MzUiLz48Y2lyY2xlIGN4PSIyNSIgY3k9Ii0xLjUiIHI9IjEuOCIgZmlsbD0iI2ZmZiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNCAzNikgc2NhbGUoMC42KSI+PHBhdGggZD0iTTAgMCBDOCAtOSAyNCAtOSAzMiAwIEMyNCA5IDggOSAwIDAgWiIgZmlsbD0iIzI2MzIzOCIvPjxwYXRoIGQ9Ik0wIDAgTC05IC03IEwtNyAwIEwtOSA3IFoiIGZpbGw9IiMyNjMyMzgiLz48Y2lyY2xlIGN4PSIyNSIgY3k9Ii0xLjUiIHI9IjEuOCIgZmlsbD0iI2ZmZiIvPjwvZz48cGF0aCBkPSJNNTIgNCBsNyA0IHY4IGwtNyA0IGwtNyAtNCB2LTggeiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik01MiA0IGw3IDQgbC03IDQgbC03IC00IHoiIGZpbGw9IiNDRkQ4REMiLz48L3N2Zz48L2c+PC9zdmc+;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="60" y="746" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;Unity &lt;/font&gt;虛擬魚池&lt;br&gt;（同一台電腦）" vertex="1">
+          <mxGeometry height="58" width="300" x="-40" y="848" as="geometry" />
+        </mxCell>
+        <mxCell id="n_cm" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iMTAwIiByeD0iMzQiIHJ5PSIxMCIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjE0Ii8+PHBvbHlnb24gcG9pbnRzPSIzNy41LDgzLjAgNzUuNiwxMDUuMCA3NS42LDQ3LjAgMzcuNSwyNS4wIiBmaWxsPSIjQ0ZEOERDIiAvPjxwb2x5Z29uIHBvaW50cz0iODIuNSwxMDEuMCA3NS42LDEwNS4wIDc1LjYsNDcuMCA4Mi41LDQzLjAiIGZpbGw9IiM5MEE0QUUiIC8+PHBvbHlnb24gcG9pbnRzPSI0NC40LDIxLjAgODIuNSw0My4wIDc1LjYsNDcuMCAzNy41LDI1LjAiIGZpbGw9IiNFQ0VGRjEiIC8+PHJlY3QgeD0iLTMuNSIgeT0iLTE3IiB3aWR0aD0iNyIgaGVpZ2h0PSI4IiByeD0iMSIgZmlsbD0iIzU0NkU3QSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTYgNTgpIHJvdGF0ZSgwLjApIi8+PHJlY3QgeD0iLTMuNSIgeT0iLTE3IiB3aWR0aD0iNyIgaGVpZ2h0PSI4IiByeD0iMSIgZmlsbD0iIzU0NkU3QSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTYgNTgpIHJvdGF0ZSg0NS4wKSIvPjxyZWN0IHg9Ii0zLjUiIHk9Ii0xNyIgd2lkdGg9IjciIGhlaWdodD0iOCIgcng9IjEiIGZpbGw9IiM1NDZFN0EiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU2IDU4KSByb3RhdGUoOTAuMCkiLz48cmVjdCB4PSItMy41IiB5PSItMTciIHdpZHRoPSI3IiBoZWlnaHQ9IjgiIHJ4PSIxIiBmaWxsPSIjNTQ2RTdBIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NiA1OCkgcm90YXRlKDEzNS4wKSIvPjxyZWN0IHg9Ii0zLjUiIHk9Ii0xNyIgd2lkdGg9IjciIGhlaWdodD0iOCIgcng9IjEiIGZpbGw9IiM1NDZFN0EiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU2IDU4KSByb3RhdGUoMTgwLjApIi8+PHJlY3QgeD0iLTMuNSIgeT0iLTE3IiB3aWR0aD0iNyIgaGVpZ2h0PSI4IiByeD0iMSIgZmlsbD0iIzU0NkU3QSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTYgNTgpIHJvdGF0ZSgyMjUuMCkiLz48cmVjdCB4PSItMy41IiB5PSItMTciIHdpZHRoPSI3IiBoZWlnaHQ9IjgiIHJ4PSIxIiBmaWxsPSIjNTQ2RTdBIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NiA1OCkgcm90YXRlKDI3MC4wKSIvPjxyZWN0IHg9Ii0zLjUiIHk9Ii0xNyIgd2lkdGg9IjciIGhlaWdodD0iOCIgcng9IjEiIGZpbGw9IiM1NDZFN0EiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU2IDU4KSByb3RhdGUoMzE1LjApIi8+PGNpcmNsZSBjeD0iNTYiIGN5PSI1OCIgcj0iMTEiIGZpbGw9IiM1NDZFN0EiLz48Y2lyY2xlIGN4PSI1NiIgY3k9IjU4IiByPSI0LjUiIGZpbGw9IiNFQ0VGRjEiLz48L3N2Zz4=;" value="" vertex="1">
+          <mxGeometry height="90" width="90" x="330" y="356" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;ConfigMap&lt;/font&gt;&lt;br&gt;時區・編碼" vertex="1">
+          <mxGeometry height="58" width="200" x="275" y="448" as="geometry" />
+        </mxCell>
+        <mxCell id="n_svc" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iOTgiIHJ4PSI0MiIgcnk9IjEzIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cG9seWdvbiBwb2ludHM9IjE4LjQsODAuMCA2MC4wLDEwNC4wIDYwLjAsOTQuNCAxOC40LDcwLjQiIGZpbGw9IiNFRjZDMDAiIC8+PHBvbHlnb24gcG9pbnRzPSIxMDEuNiw4MC4wIDYwLjAsMTA0LjAgNjAuMCw5NC40IDEwMS42LDcwLjQiIGZpbGw9IiNCRjM2MEMiIC8+PHBvbHlnb24gcG9pbnRzPSI2MC4wLDQ2LjQgMTAxLjYsNzAuNCA2MC4wLDk0LjQgMTguNCw3MC40IiBmaWxsPSIjRkZBNzI2IiAvPjxsaW5lIHgxPSI0My40IiB5MT0iNjAuOCIgeDI9IjU3LjIiIHkyPSI2OC44IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNTcuMiIgeTE9IjY4LjgiIHgyPSI4NC45IiB5Mj0iNzIuMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjU3LjIiIHkxPSI2OC44IiB4Mj0iNzUuMiIgeTI9Ijc5LjIiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI1Ny4yIiB5MT0iNjguOCIgeDI9IjYyLjgiIHkyPSI4NC44IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI4NC45IiBjeT0iNzIuMCIgcj0iNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9Ijc1LjIiIGN5PSI3OS4yIiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iNjIuOCIgY3k9Ijg0LjgiIHI9IjQiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI1Ny4yIiBjeT0iNjguOCIgcj0iNSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="320" y="556" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;Service&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;LoadBalancer :5000&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="220" x="260" y="658" as="geometry" />
+        </mxCell>
+        <mxCell id="n_dep" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iOTgiIHJ4PSI0MiIgcnk9IjEzIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cG9seWdvbiBwb2ludHM9IjIyLjYsOTAuMCA2MC4wLDExMS42IDYwLjAsMTA1LjEgMjIuNiw4My41IiBmaWxsPSIjNzk4NkNCIiAvPjxwb2x5Z29uIHBvaW50cz0iOTcuNCw5MC4wIDYwLjAsMTExLjYgNjAuMCwxMDUuMSA5Ny40LDgzLjUiIGZpbGw9IiMzRjUxQjUiIC8+PHBvbHlnb24gcG9pbnRzPSI2MC4wLDYxLjkgOTcuNCw4My41IDYwLjAsMTA1LjEgMjIuNiw4My41IiBmaWxsPSIjQzVDQUU5IiAvPjxwb2x5Z29uIHBvaW50cz0iMjIuNiw3OS45IDYwLjAsMTAxLjUgNjAuMCw5NS4wIDIyLjYsNzMuNCIgZmlsbD0iIzk1NzVDRCIgLz48cG9seWdvbiBwb2ludHM9Ijk3LjQsNzkuOSA2MC4wLDEwMS41IDYwLjAsOTUuMCA5Ny40LDczLjQiIGZpbGw9IiM1RTM1QjEiIC8+PHBvbHlnb24gcG9pbnRzPSI2MC4wLDUxLjggOTcuNCw3My40IDYwLjAsOTUuMCAyMi42LDczLjQiIGZpbGw9IiNEMUM0RTkiIC8+PHBvbHlnb24gcG9pbnRzPSIyMi42LDY5LjggNjAuMCw5MS40IDYwLjAsODUuMCAyMi42LDYzLjQiIGZpbGw9IiM0RkMzRjciIC8+PHBvbHlnb24gcG9pbnRzPSI5Ny40LDY5LjggNjAuMCw5MS40IDYwLjAsODUuMCA5Ny40LDYzLjQiIGZpbGw9IiMwMjg4RDEiIC8+PHBvbHlnb24gcG9pbnRzPSI2MC4wLDQxLjggOTcuNCw2My40IDYwLjAsODUuMCAyMi42LDYzLjQiIGZpbGw9IiNCM0U1RkMiIC8+PC9zdmc+;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="580" y="356" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;Deployment&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;replicas 1&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="170" x="688" y="377" as="geometry" />
+        </mxCell>
+        <mxCell id="n_pod" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iOTgiIHJ4PSI0NCIgcnk9IjE0IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cG9seWdvbiBwb2ludHM9IjE5LjIsODYuMCA2MC4wLDEwOS42IDYwLjAsMTA0LjYgMTkuMiw4MS4wIiBmaWxsPSIjMjZBNjlBIiAvPjxwb2x5Z29uIHBvaW50cz0iMTAwLjgsODYuMCA2MC4wLDEwOS42IDYwLjAsMTA0LjYgMTAwLjgsODEuMCIgZmlsbD0iIzAwNzk2QiIgLz48cG9seWdvbiBwb2ludHM9IjYwLjAsNTcuNSAxMDAuOCw4MS4wIDYwLjAsMTA0LjYgMTkuMiw4MS4wIiBmaWxsPSIjQjJERkRCIiAvPjxwb2x5Z29uIHBvaW50cz0iMzYuNCw3NS44IDY4LjgsOTQuNSA2OC44LDc1LjggMzYuNCw1Ny4xIiBmaWxsPSIjMUU4OEU1IiAvPjxwb2x5Z29uIHBvaW50cz0iODMuNiw4Ni4wIDY4LjgsOTQuNSA2OC44LDc1LjggODMuNiw2Ny4zIiBmaWxsPSIjMTU2NUMwIiAvPjxwb2x5Z29uIHBvaW50cz0iNTEuMiw0OC42IDgzLjYsNjcuMyA2OC44LDc1LjggMzYuNCw1Ny4xIiBmaWxsPSIjNjRCNUY2IiAvPjwvc3ZnPg==;" value="" vertex="1">
+          <mxGeometry height="120" width="120" x="570" y="546" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;Pod&lt;/font&gt;：&lt;font face=&quot;Times New Roman&quot;&gt;aifish-backend&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;Flask&lt;/font&gt;＋&lt;font face=&quot;Times New Roman&quot;&gt;YOLOv8&lt;/font&gt;＋儀表板" vertex="1">
+          <mxGeometry height="58" width="300" x="480" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="n_probe" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iMTAwIiByeD0iMzQiIHJ5PSIxMCIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjE0Ii8+PHBhdGggZD0iTTYwIDk2IEMyMCA3MCAxOCA0MCAzOCAzMiBDNTAgMjcgNTggMzQgNjAgNDAgQzYyIDM0IDcwIDI3IDgyIDMyIEMxMDIgNDAgMTAwIDcwIDYwIDk2IFoiIGZpbGw9IiNFNTM5MzUiLz48cGF0aCBkPSJNNjAgOTYgQzIwIDcwIDE4IDQwIDM4IDMyIEM0NiAyOSA1MiAzMSA1NiAzNSBDNDAgNDAgMzYgNjYgNjAgOTYgWiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PHBvbHlsaW5lIHBvaW50cz0iMjYsNjAgNDQsNjAgNTAsNDggNTgsNzQgNjYsNTIgNzIsNjAgOTQsNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="960" y="356" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;fontStyle=1;" value="健康探針&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;GET /health&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="170" x="1068" y="377" as="geometry" />
+        </mxCell>
+        <mxCell id="n_pvc" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIxMC41IDEyLjAgOTkuMCA5OS4wIj48ZWxsaXBzZSBjeD0iNjAiIGN5PSI5NiIgcng9IjM4IiByeT0iMTIiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii4xNCIvPjxwYXRoIGQ9Ik0yOCA3NCBWOTQgQTMyIDExIDAgMCAwIDkyIDk0IFY3NCBaIiBmaWxsPSIjNTQ2RTdBIi8+PHBhdGggZD0iTTI4IDc0IFY5NCBBMzIgMTEgMCAwIDAgNjAgMTA1IFY4NSBBMzIgMTEgMCAwIDEgMjggNzQgWiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjEyIi8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNzQiIHJ4PSIzMiIgcnk9IjExIiBmaWxsPSIjQjBCRUM1IiBzdHJva2U9IiM0NTVBNjQiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSI4MiIgY3k9Ijk0IiByPSIyLjIiIGZpbGw9IiM2OUYwQUUiLz48cGF0aCBkPSJNMjggNTAgVjcwIEEzMiAxMSAwIDAgMCA5MiA3MCBWNTAgWiIgZmlsbD0iIzYwN0Q4QiIvPjxwYXRoIGQ9Ik0yOCA1MCBWNzAgQTMyIDExIDAgMCAwIDYwIDgxIFY2MSBBMzIgMTEgMCAwIDEgMjggNTAgWiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjEyIi8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNTAiIHJ4PSIzMiIgcnk9IjExIiBmaWxsPSIjQjBCRUM1IiBzdHJva2U9IiM0NTVBNjQiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjcwIiByPSIyLjIiIGZpbGw9IiM2OUYwQUUiLz48cGF0aCBkPSJNMjggMjYgVjQ2IEEzMiAxMSAwIDAgMCA5MiA0NiBWMjYgWiIgZmlsbD0iIzc4OTA5QyIvPjxwYXRoIGQ9Ik0yOCAyNiBWNDYgQTMyIDExIDAgMCAwIDYwIDU3IFYzNyBBMzIgMTEgMCAwIDEgMjggMjYgWiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjEyIi8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iMjYiIHJ4PSIzMiIgcnk9IjExIiBmaWxsPSIjQ0ZEOERDIiBzdHJva2U9IiM0NTVBNjQiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjQ2IiByPSIyLjIiIGZpbGw9IiM2OUYwQUUiLz48L3N2Zz4=;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="960" y="556" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;PVC aifish-runtime&lt;/font&gt;&lt;br&gt;資料庫・圖庫・畫面" vertex="1">
+          <mxGeometry height="58" width="300" x="860" y="658" as="geometry" />
+        </mxCell>
+        <mxCell id="n_user" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSI3LjUgMTMuMCAxMDUuMCAxMDUuMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iMTA4IiByeD0iMzIiIHJ5PSI3IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cGF0aCBkPSJNMzAgMTA4IFY4MCBRMzAgNTggNjAgNTggUTkwIDU4IDkwIDgwIFYxMDggWiIgZmlsbD0iI0VDRUZGMSIvPjxwYXRoIGQ9Ik02MCA1OCBROTAgNTggOTAgODAgVjEwOCBINjAgWiIgZmlsbD0iIzkwQTRBRSIgb3BhY2l0eT0iLjU1Ii8+PHBhdGggZD0iTTUyIDYwIEw2MCA4MCBMNjggNjAiIGZpbGw9IiMxRTg4RTUiLz48cGF0aCBkPSJNNjAgODAgVjEwOCIgc3Ryb2tlPSIjQ0ZEOERDIiBzdHJva2Utd2lkdGg9IjIiLz48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImhkIiBjeD0iLjM4IiBjeT0iLjM1IiByPSIuNyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZFMEIyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTBBMjZFIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGNpcmNsZSBjeD0iNjAiIGN5PSIzOCIgcj0iMjAiIGZpbGw9InVybCgjaGQpIi8+PHBhdGggZD0iTTQwIDM2IFE0MiAxNiA2MCAxNiBRODAgMTYgODAgMzYgUTcyIDI2IDYwIDI2IFE0OCAyNiA0MCAzNiBaIiBmaWxsPSIjM0UyNzIzIi8+PC9zdmc+;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="1340" y="436" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="研究人員&lt;br&gt;瀏覽器&lt;font face=&quot;Times New Roman&quot;&gt; localhost:5000&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="1240" y="538" as="geometry" />
+        </mxCell>
+        <mxCell id="n_pi" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIxOS4wIDE4LjMgOTcuNiA5Ny42Ij48ZWxsaXBzZSBjeD0iNjcuOCIgY3k9IjcwLjUiIHJ4PSI0NS44IiByeT0iMjUuMiIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjE0Ii8+PHBvbHlnb24gcG9pbnRzPSIyNS40LDY0LjAgNzUuNiw5My4wIDc1LjYsODkuMCAyNS40LDYwLjAiIGZpbGw9IiMyRTdEMzIiIC8+PHBvbHlnb24gcG9pbnRzPSIxMTAuMiw3My4wIDc1LjYsOTMuMCA3NS42LDg5LjAgMTEwLjIsNjkuMCIgZmlsbD0iIzFCNUUyMCIgLz48cG9seWdvbiBwb2ludHM9IjYwLjAsNDAuMCAxMTAuMiw2OS4wIDc1LjYsODkuMCAyNS40LDYwLjAiIGZpbGw9IiM0M0EwNDciIC8+PHBvbHlnb24gcG9pbnRzPSI1NC44LDYzLjAgNjUuMiw2OS4wIDY1LjIsNjYuMCA1NC44LDYwLjAiIGZpbGw9IiMyNjMyMzgiIC8+PHBvbHlnb24gcG9pbnRzPSI3NS42LDYzLjAgNjUuMiw2OS4wIDY1LjIsNjYuMCA3NS42LDYwLjAiIGZpbGw9IiMxQzI2MkIiIC8+PHBvbHlnb24gcG9pbnRzPSI2NS4yLDU0LjAgNzUuNiw2MC4wIDY1LjIsNjYuMCA1NC44LDYwLjAiIGZpbGw9IiM0NTVBNjQiIC8+PHBvbHlnb24gcG9pbnRzPSI4OS40LDY5LjAgOTkuOCw3NS4wIDk5LjgsNjYuMCA4OS40LDYwLjAiIGZpbGw9IiNCMEJFQzUiIC8+PHBvbHlnb24gcG9pbnRzPSIxMDguNSw3MC4wIDk5LjgsNzUuMCA5OS44LDY2LjAgMTA4LjUsNjEuMCIgZmlsbD0iIzkwQTRBRSIgLz48cG9seWdvbiBwb2ludHM9Ijk4LjEsNTUuMCAxMDguNSw2MS4wIDk5LjgsNjYuMCA4OS40LDYwLjAiIGZpbGw9IiNFQ0VGRjEiIC8+PHBvbHlnb24gcG9pbnRzPSI3OS4xLDc1LjAgODkuNCw4MS4wIDg5LjQsNzIuMCA3OS4xLDY2LjAiIGZpbGw9IiNCMEJFQzUiIC8+PHBvbHlnb24gcG9pbnRzPSI5OC4xLDc2LjAgODkuNCw4MS4wIDg5LjQsNzIuMCA5OC4xLDY3LjAiIGZpbGw9IiM5MEE0QUUiIC8+PHBvbHlnb24gcG9pbnRzPSI4Ny43LDYxLjAgOTguMSw2Ny4wIDg5LjQsNzIuMCA3OS4xLDY2LjAiIGZpbGw9IiNFQ0VGRjEiIC8+PHBvbHlnb24gcG9pbnRzPSI2Ni45LDgyLjAgNzcuMyw4OC4wIDc3LjMsNzguMCA2Ni45LDcyLjAiIGZpbGw9IiM5MEE0QUUiIC8+PHBvbHlnb24gcG9pbnRzPSI4Ni44LDgyLjUgNzcuMyw4OC4wIDc3LjMsNzguMCA4Ni44LDcyLjUiIGZpbGw9IiM3ODkwOUMiIC8+PHBvbHlnb24gcG9pbnRzPSI3Ni41LDY2LjUgODYuOCw3Mi41IDc3LjMsNzguMCA2Ni45LDcyLjAiIGZpbGw9IiNDRkQ4REMiIC8+PHBvbHlnb24gcG9pbnRzPSI1Ny40LDQzLjUgOTIuMCw2My41IDkyLjAsNjAuNSA1Ny40LDQwLjUiIGZpbGw9IiNGOUE4MjUiIC8+PHBvbHlnb24gcG9pbnRzPSI5NS41LDYxLjUgOTIuMCw2My41IDkyLjAsNjAuNSA5NS41LDU4LjUiIGZpbGw9IiNGNTdGMTciIC8+PHBvbHlnb24gcG9pbnRzPSI2MC45LDM4LjUgOTUuNSw1OC41IDkyLjAsNjAuNSA1Ny40LDQwLjUiIGZpbGw9IiNGRkQ1NEYiIC8+PC9zdmc+;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="1340" y="676" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="樹莓派監測站&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;Django :8000&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="1240" y="778" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=2.5;strokeColor=#424242;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="110" y="456" as="sourcePoint" />
+            <mxPoint x="110" y="556" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c16" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=#FFFFFF;opacity=100;fontStyle=1;fontColor=#212121;" value="&lt;font face=&quot;Times New Roman&quot;&gt;docker build&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="156" x="116" y="481" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=2.5;strokeColor=#424242;endArrow=block;endFill=1;dashed=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="30" y="576" />
+              <mxPoint x="30" y="166" />
+            </Array>
+            <mxPoint x="60" y="576" as="sourcePoint" />
+            <mxPoint x="650" y="166" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c17" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=#FFFFFF;opacity=100;fontStyle=1;fontColor=#212121;" value="&lt;font face=&quot;Times New Roman&quot;&gt;push&lt;/font&gt;／&lt;font face=&quot;Times New Roman&quot;&gt;pull&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="134" x="36" y="191" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=2.5;strokeColor=#424242;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="250" y="406" />
+              <mxPoint x="250" y="318" />
+              <mxPoint x="630" y="318" />
+            </Array>
+            <mxPoint x="160" y="406" as="sourcePoint" />
+            <mxPoint x="630" y="356" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c18" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=#FFFFFF;opacity=100;fontStyle=1;fontColor=#212121;" value="&lt;font face=&quot;Times New Roman&quot;&gt;kubectl apply&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="167" x="296" y="273" as="geometry" />
+        </mxCell>
+        <mxCell id="e3b" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=2.5;strokeColor=#424242;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="420" y="401" as="sourcePoint" />
+            <mxPoint x="580" y="406" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c19" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=#FFFFFF;opacity=100;fontStyle=1;fontColor=#212121;" value="環境變數" vertex="1">
+          <mxGeometry height="30" width="112" x="446" y="361" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=2.5;strokeColor=#424242;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="630" y="456" as="sourcePoint" />
+            <mxPoint x="630" y="546" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c20" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=#FFFFFF;opacity=100;fontStyle=1;fontColor=#212121;" value="管理&lt;font face=&quot;Times New Roman&quot;&gt; Pod&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="112" x="636" y="481" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=2.5;strokeColor=#424242;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="420" y="606" as="sourcePoint" />
+            <mxPoint x="570" y="606" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c21" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=#FFFFFF;opacity=100;fontStyle=1;fontColor=#212121;" value="轉送&lt;font face=&quot;Times New Roman&quot;&gt; :5000&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="134" x="426" y="561" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=2.5;strokeColor=#424242;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="690" y="606" as="sourcePoint" />
+            <mxPoint x="960" y="606" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c22" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=#FFFFFF;opacity=100;fontStyle=1;fontColor=#212121;" value="掛載執行資料" vertex="1">
+          <mxGeometry height="30" width="156" x="696" y="573" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=2.5;strokeColor=#424242;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="860" y="406" />
+              <mxPoint x="860" y="570" />
+            </Array>
+            <mxPoint x="960" y="406" as="sourcePoint" />
+            <mxPoint x="690" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c23" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=#FFFFFF;opacity=100;fontStyle=1;fontColor=#212121;" value="定期檢查" vertex="1">
+          <mxGeometry height="30" width="112" x="866" y="461" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=2.5;strokeColor=#424242;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="796" />
+              <mxPoint x="240" y="620" />
+            </Array>
+            <mxPoint x="160" y="796" as="sourcePoint" />
+            <mxPoint x="320" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c24" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=#FFFFFF;opacity=100;fontStyle=1;fontColor=#212121;" value="上傳畫面" vertex="1">
+          <mxGeometry height="30" width="112" x="246" y="731" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=2.5;strokeColor=#424242;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1285" y="486" />
+              <mxPoint x="1285" y="856" />
+              <mxPoint x="500" y="856" />
+              <mxPoint x="500" y="636" />
+            </Array>
+            <mxPoint x="1340" y="486" as="sourcePoint" />
+            <mxPoint x="420" y="636" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c25" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=#FFFFFF;opacity=100;fontStyle=1;fontColor=#212121;" value="瀏覽儀表板" vertex="1">
+          <mxGeometry height="30" width="134" x="996" y="811" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=2.5;strokeColor=#424242;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1340" y="726" as="sourcePoint" />
+            <mxPoint x="1285" y="726" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c26" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=#FFFFFF;opacity=100;fontStyle=1;fontColor=#212121;" value="&lt;font face=&quot;Times New Roman&quot;&gt;HTTP REST&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="123" x="1146" y="741" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="容器部署運作腳本" id="container_scenario">
+    <mxGraphModel dx="3258" dy="1193" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="956" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="f_cloud" parent="1" style="rounded=1;arcSize=8;dashed=1;dashPattern=8 6;strokeWidth=2;strokeColor=#78909C;fillColor=#FAFBFC;" value="" vertex="1">
+          <mxGeometry height="150" width="800" x="330" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="f_pc" parent="1" style="rounded=1;arcSize=3;dashed=1;dashPattern=8 6;strokeWidth=2;strokeColor=#5C6BC0;fillColor=#F5F8FF;" value="" vertex="1">
+          <mxGeometry height="708" width="1240" x="20" y="252" as="geometry" />
+        </mxCell>
+        <mxCell id="f_k8s" parent="1" style="rounded=1;arcSize=3;dashed=1;dashPattern=8 6;strokeWidth=2;strokeColor=#26A69A;fillColor=#EEF8F6;" value="" vertex="1">
+          <mxGeometry height="598" width="970" x="270" y="278" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cloud" parent="1" style="rounded=1;arcSize=20;html=1;whiteSpace=wrap;strokeColor=#424242;strokeWidth=1.5;fillColor=#FFFFFF;fontStyle=1;fontFamily=標楷體;fontSize=20;" value="雲端映像倉庫" vertex="1">
+          <mxGeometry height="58" width="220" x="345" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="t_pc" parent="1" style="rounded=1;arcSize=20;html=1;whiteSpace=wrap;strokeColor=#424242;strokeWidth=1.5;fillColor=#FFFFFF;fontStyle=1;fontFamily=標楷體;fontSize=20;" value="開發電腦（&lt;font face=&quot;Times New Roman&quot;&gt;Windows&lt;/font&gt;＋&lt;font face=&quot;Times New Roman&quot;&gt;Docker Desktop&lt;/font&gt;）" vertex="1">
+          <mxGeometry height="44" width="440" x="426" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="t_k8s" parent="1" style="rounded=1;arcSize=20;html=1;whiteSpace=wrap;strokeColor=#424242;strokeWidth=1.5;fillColor=#FFFFFF;fontStyle=1;fontFamily=標楷體;fontSize=20;" value="&lt;font face=&quot;Times New Roman&quot;&gt;Kubernetes &lt;/font&gt;叢集&lt;font face=&quot;Times New Roman&quot;&gt; docker-desktop&lt;/font&gt;／&lt;font face=&quot;Times New Roman&quot;&gt;namespace aifish&lt;/font&gt;" vertex="1">
+          <mxGeometry height="40" width="520" x="700" y="292" as="geometry" />
+        </mxCell>
+        <mxCell id="n_hub" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iOTgiIHJ4PSI0MiIgcnk9IjEyIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cGF0aCBkPSJNMjggODQgYTE2IDE2IDAgMCAxIDQtMzEgYTIyIDIyIDAgMCAxIDQxLTggYTE3IDE3IDAgMCAxIDI1IDE1IGExMyAxMyAwIDAgMSAtNCAyNCBaIiBmaWxsPSIjRTNGMkZEIiBzdHJva2U9IiM5MENBRjkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0yOCA4NCBhMTYgMTYgMCAwIDEgLTYtMTAgTDk0IDc0IGExMyAxMyAwIDAgMSAwIDEwIFoiIGZpbGw9IiNCQkRFRkIiLz48cG9seWdvbiBwb2ludHM9IjM3LjUsNjcuMCA1MS4zLDc1LjAgNTEuMyw2My4wIDM3LjUsNTUuMCIgZmlsbD0iIzFFODhFNSIgLz48cG9seWdvbiBwb2ludHM9IjYxLjcsNjkuMCA1MS4zLDc1LjAgNTEuMyw2My4wIDYxLjcsNTcuMCIgZmlsbD0iIzE1NjVDMCIgLz48cG9seWdvbiBwb2ludHM9IjQ3LjksNDkuMCA2MS43LDU3LjAgNTEuMyw2My4wIDM3LjUsNTUuMCIgZmlsbD0iIzY0QjVGNiIgLz48cG9seWdvbiBwb2ludHM9IjU0LjgsNzcuMCA2OC43LDg1LjAgNjguNyw3My4wIDU0LjgsNjUuMCIgZmlsbD0iIzFFODhFNSIgLz48cG9seWdvbiBwb2ludHM9Ijc5LjEsNzkuMCA2OC43LDg1LjAgNjguNyw3My4wIDc5LjEsNjcuMCIgZmlsbD0iIzE1NjVDMCIgLz48cG9seWdvbiBwb2ludHM9IjY1LjIsNTkuMCA3OS4xLDY3LjAgNjguNyw3My4wIDU0LjgsNjUuMCIgZmlsbD0iIzY0QjVGNiIgLz48cG9seWdvbiBwb2ludHM9IjQ2LjEsNjAuMCA2MC4wLDY4LjAgNjAuMCw1Ni4wIDQ2LjEsNDguMCIgZmlsbD0iIzFFODhFNSIgLz48cG9seWdvbiBwb2ludHM9IjcwLjQsNjIuMCA2MC4wLDY4LjAgNjAuMCw1Ni4wIDcwLjQsNTAuMCIgZmlsbD0iIzE1NjVDMCIgLz48cG9seWdvbiBwb2ludHM9IjU2LjUsNDIuMCA3MC40LDUwLjAgNjAuMCw1Ni4wIDQ2LjEsNDguMCIgZmlsbD0iIzY0QjVGNiIgLz48L3N2Zz4=;" value="" vertex="1">
+          <mxGeometry height="150" width="150" x="630" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;Docker Hub&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;bobbq/aifish-backend:1.0&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="768" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="n_cli" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iMTAwIiByeD0iNDAiIHJ5PSIxMSIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjE0Ii8+PHBvbHlnb24gcG9pbnRzPSIyOC44LDc2LjAgODcuNywxMTAuMCA4Ny43LDYyLjAgMjguOCwyOC4wIiBmaWxsPSIjMjYzMjM4IiAvPjxwb2x5Z29uIHBvaW50cz0iOTIuOSwxMDcuMCA4Ny43LDExMC4wIDg3LjcsNjIuMCA5Mi45LDU5LjAiIGZpbGw9IiMzNzQ3NEYiIC8+PHBvbHlnb24gcG9pbnRzPSIzNC4wLDI1LjAgOTIuOSw1OS4wIDg3LjcsNjIuMCAyOC44LDI4LjAiIGZpbGw9IiM0NTVBNjQiIC8+PHBvbHlnb24gcG9pbnRzPSIzMi4zLDc0LjAgODQuMiwxMDQuMCA4NC4yLDY0LjAgMzIuMywzNC4wIiBmaWxsPSIjMTAyMDI3IiAvPjxwb2x5bGluZSBwb2ludHM9IjM3LjUsNDUuMCA0NC40LDU0LjAgMzcuNSw1NS4wIiBmaWxsPSJub25lIiBzdHJva2U9IiM2OUYwQUUiIHN0cm9rZS13aWR0aD0iMyIvPjxsaW5lIHgxPSI0Ny45IiB5MT0iNjMuMCIgeDI9IjYxLjciIHkyPSI3MS4wIiBzdHJva2U9IiM2OUYwQUUiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg==;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="60" y="356" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="命令列&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;docker&lt;/font&gt;／&lt;font face=&quot;Times New Roman&quot;&gt;kubectl&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="160" x="30" y="296" as="geometry" />
+        </mxCell>
+        <mxCell id="n_img" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iOTYiIHJ4PSI0MCIgcnk9IjEzIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cG9seWdvbiBwb2ludHM9IjIwLjIsNzUuMCA3OS4xLDEwOS4wIDc5LjEsNzkuMCAyMC4yLDQ1LjAiIGZpbGw9IiMxRTg4RTUiIC8+PHBvbHlnb24gcG9pbnRzPSI5OS44LDk3LjAgNzkuMSwxMDkuMCA3OS4xLDc5LjAgOTkuOCw2Ny4wIiBmaWxsPSIjMTU2NUMwIiAvPjxwb2x5Z29uIHBvaW50cz0iNDAuOSwzMy4wIDk5LjgsNjcuMCA3OS4xLDc5LjAgMjAuMiw0NS4wIiBmaWxsPSIjNjRCNUY2IiAvPjxsaW5lIHgxPSIyNi43IiB5MT0iNzUuOCIgeDI9IjI2LjciIHkyPSI1MS44IiBzdHJva2U9IiMwRDQ3QTEiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIuNDUiLz48bGluZSB4MT0iMzMuMiIgeTE9Ijc5LjYiIHgyPSIzMy4yIiB5Mj0iNTUuNiIgc3Ryb2tlPSIjMEQ0N0ExIiBzdHJva2Utd2lkdGg9IjEuMiIgb3BhY2l0eT0iLjQ1Ii8+PGxpbmUgeDE9IjM5LjgiIHkxPSI4My4zIiB4Mj0iMzkuOCIgeTI9IjU5LjMiIHN0cm9rZT0iIzBENDdBMSIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9Ii40NSIvPjxsaW5lIHgxPSI0Ni4zIiB5MT0iODcuMSIgeDI9IjQ2LjMiIHkyPSI2My4xIiBzdHJva2U9IiMwRDQ3QTEiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIuNDUiLz48bGluZSB4MT0iNTIuOSIgeTE9IjkwLjkiIHgyPSI1Mi45IiB5Mj0iNjYuOSIgc3Ryb2tlPSIjMEQ0N0ExIiBzdHJva2Utd2lkdGg9IjEuMiIgb3BhY2l0eT0iLjQ1Ii8+PGxpbmUgeDE9IjU5LjQiIHkxPSI5NC43IiB4Mj0iNTkuNCIgeTI9IjcwLjciIHN0cm9rZT0iIzBENDdBMSIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9Ii40NSIvPjxsaW5lIHgxPSI2Ni4wIiB5MT0iOTguNCIgeDI9IjY2LjAiIHkyPSI3NC40IiBzdHJva2U9IiMwRDQ3QTEiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIuNDUiLz48bGluZSB4MT0iNzIuNSIgeTE9IjEwMi4yIiB4Mj0iNzIuNSIgeTI9Ijc4LjIiIHN0cm9rZT0iIzBENDdBMSIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9Ii40NSIvPjxsaW5lIHgxPSI5Mi45IiB5MT0iOTguMCIgeDI9IjkyLjkiIHkyPSI3NC4wIiBzdHJva2U9IiMwRDQ3QTEiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIuNSIvPjxsaW5lIHgxPSI4Ni4wIiB5MT0iMTAyLjAiIHgyPSI4Ni4wIiB5Mj0iNzguMCIgc3Ryb2tlPSIjMEQ0N0ExIiBzdHJva2Utd2lkdGg9IjEuMiIgb3BhY2l0eT0iLjUiLz48cmVjdCB4PSI2NiIgeT0iNzgiIHdpZHRoPSI0NCIgaGVpZ2h0PSIyMiIgcng9IjUiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSI2OC41IiB5PSI4MC41IiB3aWR0aD0iMzkiIGhlaWdodD0iMTciIHJ4PSIzLjUiIGZpbGw9IiMxRTg4RTUiLz48dGV4dCB4PSI4OCIgeT0iOTMuNSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIxMiIgZmlsbD0iI2ZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SU1HPC90ZXh0Pjwvc3ZnPg==;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="60" y="556" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="本機映像&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;aifish-backend:1.0&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="-40" y="658" as="geometry" />
+        </mxCell>
+        <mxCell id="n_unity" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSItMTUuOCAtMzAuMCAxMDcuNSAxMDcuNSI+PGVsbGlwc2UgY3g9IjQwLjgiIGN5PSI1OC4wIiByeD0iMjkuOSIgcnk9IjE2LjUiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii4xNCIvPjxwb2x5Z29uIHBvaW50cz0iMjAuMCw1My4wIDQ2LjAsNjguMCA0Ni4wLDY1LjAgMjAuMCw1MC4wIiBmaWxsPSIjNTQ2RTdBIiAvPjxwb2x5Z29uIHBvaW50cz0iNjEuNiw1OS4wIDQ2LjAsNjguMCA0Ni4wLDY1LjAgNjEuNiw1Ni4wIiBmaWxsPSIjNDU1QTY0IiAvPjxwb2x5Z29uIHBvaW50cz0iMzUuNiw0MS4wIDYxLjYsNTYuMCA0Ni4wLDY1LjAgMjAuMCw1MC4wIiBmaWxsPSIjNzg5MDlDIiAvPjxwb2x5Z29uIHBvaW50cz0iMzYuNSw1Mi41IDQxLjcsNTUuNSA0MS43LDM3LjUgMzYuNSwzNC41IiBmaWxsPSIjNjA3RDhCIiAvPjxwb2x5Z29uIHBvaW50cz0iNDUuMSw1My41IDQxLjcsNTUuNSA0MS43LDM3LjUgNDUuMSwzNS41IiBmaWxsPSIjNDU1QTY0IiAvPjxwb2x5Z29uIHBvaW50cz0iMzkuOSwzMi41IDQ1LjEsMzUuNSA0MS43LDM3LjUgMzYuNSwzNC41IiBmaWxsPSIjOTBBNEFFIiAvPjxwb2x5Z29uIHBvaW50cz0iNS4zLDI1LjUgNjUuOSw2MC41IDY1LjksMTAuNSA1LjMsLTI0LjUiIGZpbGw9IiMzNzQ3NEYiIC8+PHBvbHlnb24gcG9pbnRzPSI3MC4yLDU4LjAgNjUuOSw2MC41IDY1LjksMTAuNSA3MC4yLDguMCIgZmlsbD0iIzI2MzIzOCIgLz48cG9seWdvbiBwb2ludHM9IjkuNiwtMjcuMCA3MC4yLDguMCA2NS45LDEwLjUgNS4zLC0yNC41IiBmaWxsPSIjNzg5MDlDIiAvPjxnIHRyYW5zZm9ybT0ibWF0cml4KDAuODY2MCAwLjUwMDAgMCAxLjAwMDAgNS4zMCAtMjQuNTApIj48cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iNjQiIGhlaWdodD0iNDQiIGZpbGw9IiNmZmYiLz48c3ZnIHg9IjMiIHk9IjMiIHdpZHRoPSI2NCIgaGVpZ2h0PSI0NCIgdmlld0JveD0iMCAwIDY0IDQ0IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNDQiIGZpbGw9IiM0RkMzRjciLz48cmVjdCB5PSIyNCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjIwIiBmaWxsPSIjMDI4OEQxIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOCAxNikgc2NhbGUoMC44KSI+PHBhdGggZD0iTTAgMCBDOCAtOSAyNCAtOSAzMiAwIEMyNCA5IDggOSAwIDAgWiIgZmlsbD0iIzI2MzIzOCIvPjxwYXRoIGQ9Ik0wIDAgTC05IC03IEwtNyAwIEwtOSA3IFoiIGZpbGw9IiMyNjMyMzgiLz48Y2lyY2xlIGN4PSIyNSIgY3k9Ii0xLjUiIHI9IjEuOCIgZmlsbD0iI2ZmZiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNCAzMikgc2NhbGUoMC45KSI+PHBhdGggZD0iTTAgMCBDOCAtOSAyNCAtOSAzMiAwIEMyNCA5IDggOSAwIDAgWiIgZmlsbD0iI0U1MzkzNSIvPjxwYXRoIGQ9Ik0wIDAgTC05IC03IEwtNyAwIEwtOSA3IFoiIGZpbGw9IiNFNTM5MzUiLz48Y2lyY2xlIGN4PSIyNSIgY3k9Ii0xLjUiIHI9IjEuOCIgZmlsbD0iI2ZmZiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNCAzNikgc2NhbGUoMC42KSI+PHBhdGggZD0iTTAgMCBDOCAtOSAyNCAtOSAzMiAwIEMyNCA5IDggOSAwIDAgWiIgZmlsbD0iIzI2MzIzOCIvPjxwYXRoIGQ9Ik0wIDAgTC05IC03IEwtNyAwIEwtOSA3IFoiIGZpbGw9IiMyNjMyMzgiLz48Y2lyY2xlIGN4PSIyNSIgY3k9Ii0xLjUiIHI9IjEuOCIgZmlsbD0iI2ZmZiIvPjwvZz48cGF0aCBkPSJNNTIgNCBsNyA0IHY4IGwtNyA0IGwtNyAtNCB2LTggeiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik01MiA0IGw3IDQgbC03IDQgbC03IC00IHoiIGZpbGw9IiNDRkQ4REMiLz48L3N2Zz48L2c+PC9zdmc+;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="60" y="746" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;Unity &lt;/font&gt;虛擬魚池&lt;br&gt;（同一台電腦）" vertex="1">
+          <mxGeometry height="58" width="300" x="-40" y="848" as="geometry" />
+        </mxCell>
+        <mxCell id="n_cm" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iMTAwIiByeD0iMzQiIHJ5PSIxMCIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjE0Ii8+PHBvbHlnb24gcG9pbnRzPSIzNy41LDgzLjAgNzUuNiwxMDUuMCA3NS42LDQ3LjAgMzcuNSwyNS4wIiBmaWxsPSIjQ0ZEOERDIiAvPjxwb2x5Z29uIHBvaW50cz0iODIuNSwxMDEuMCA3NS42LDEwNS4wIDc1LjYsNDcuMCA4Mi41LDQzLjAiIGZpbGw9IiM5MEE0QUUiIC8+PHBvbHlnb24gcG9pbnRzPSI0NC40LDIxLjAgODIuNSw0My4wIDc1LjYsNDcuMCAzNy41LDI1LjAiIGZpbGw9IiNFQ0VGRjEiIC8+PHJlY3QgeD0iLTMuNSIgeT0iLTE3IiB3aWR0aD0iNyIgaGVpZ2h0PSI4IiByeD0iMSIgZmlsbD0iIzU0NkU3QSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTYgNTgpIHJvdGF0ZSgwLjApIi8+PHJlY3QgeD0iLTMuNSIgeT0iLTE3IiB3aWR0aD0iNyIgaGVpZ2h0PSI4IiByeD0iMSIgZmlsbD0iIzU0NkU3QSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTYgNTgpIHJvdGF0ZSg0NS4wKSIvPjxyZWN0IHg9Ii0zLjUiIHk9Ii0xNyIgd2lkdGg9IjciIGhlaWdodD0iOCIgcng9IjEiIGZpbGw9IiM1NDZFN0EiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU2IDU4KSByb3RhdGUoOTAuMCkiLz48cmVjdCB4PSItMy41IiB5PSItMTciIHdpZHRoPSI3IiBoZWlnaHQ9IjgiIHJ4PSIxIiBmaWxsPSIjNTQ2RTdBIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NiA1OCkgcm90YXRlKDEzNS4wKSIvPjxyZWN0IHg9Ii0zLjUiIHk9Ii0xNyIgd2lkdGg9IjciIGhlaWdodD0iOCIgcng9IjEiIGZpbGw9IiM1NDZFN0EiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU2IDU4KSByb3RhdGUoMTgwLjApIi8+PHJlY3QgeD0iLTMuNSIgeT0iLTE3IiB3aWR0aD0iNyIgaGVpZ2h0PSI4IiByeD0iMSIgZmlsbD0iIzU0NkU3QSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTYgNTgpIHJvdGF0ZSgyMjUuMCkiLz48cmVjdCB4PSItMy41IiB5PSItMTciIHdpZHRoPSI3IiBoZWlnaHQ9IjgiIHJ4PSIxIiBmaWxsPSIjNTQ2RTdBIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NiA1OCkgcm90YXRlKDI3MC4wKSIvPjxyZWN0IHg9Ii0zLjUiIHk9Ii0xNyIgd2lkdGg9IjciIGhlaWdodD0iOCIgcng9IjEiIGZpbGw9IiM1NDZFN0EiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU2IDU4KSByb3RhdGUoMzE1LjApIi8+PGNpcmNsZSBjeD0iNTYiIGN5PSI1OCIgcj0iMTEiIGZpbGw9IiM1NDZFN0EiLz48Y2lyY2xlIGN4PSI1NiIgY3k9IjU4IiByPSI0LjUiIGZpbGw9IiNFQ0VGRjEiLz48L3N2Zz4=;" value="" vertex="1">
+          <mxGeometry height="90" width="90" x="330" y="356" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;ConfigMap&lt;/font&gt;&lt;br&gt;時區・編碼" vertex="1">
+          <mxGeometry height="58" width="200" x="275" y="448" as="geometry" />
+        </mxCell>
+        <mxCell id="n_svc" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iOTgiIHJ4PSI0MiIgcnk9IjEzIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cG9seWdvbiBwb2ludHM9IjE4LjQsODAuMCA2MC4wLDEwNC4wIDYwLjAsOTQuNCAxOC40LDcwLjQiIGZpbGw9IiNFRjZDMDAiIC8+PHBvbHlnb24gcG9pbnRzPSIxMDEuNiw4MC4wIDYwLjAsMTA0LjAgNjAuMCw5NC40IDEwMS42LDcwLjQiIGZpbGw9IiNCRjM2MEMiIC8+PHBvbHlnb24gcG9pbnRzPSI2MC4wLDQ2LjQgMTAxLjYsNzAuNCA2MC4wLDk0LjQgMTguNCw3MC40IiBmaWxsPSIjRkZBNzI2IiAvPjxsaW5lIHgxPSI0My40IiB5MT0iNjAuOCIgeDI9IjU3LjIiIHkyPSI2OC44IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNTcuMiIgeTE9IjY4LjgiIHgyPSI4NC45IiB5Mj0iNzIuMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjU3LjIiIHkxPSI2OC44IiB4Mj0iNzUuMiIgeTI9Ijc5LjIiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI1Ny4yIiB5MT0iNjguOCIgeDI9IjYyLjgiIHkyPSI4NC44IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI4NC45IiBjeT0iNzIuMCIgcj0iNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9Ijc1LjIiIGN5PSI3OS4yIiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iNjIuOCIgY3k9Ijg0LjgiIHI9IjQiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI1Ny4yIiBjeT0iNjguOCIgcj0iNSIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="320" y="556" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;Service&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;LoadBalancer :5000&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="220" x="260" y="658" as="geometry" />
+        </mxCell>
+        <mxCell id="n_dep" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iOTgiIHJ4PSI0MiIgcnk9IjEzIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cG9seWdvbiBwb2ludHM9IjIyLjYsOTAuMCA2MC4wLDExMS42IDYwLjAsMTA1LjEgMjIuNiw4My41IiBmaWxsPSIjNzk4NkNCIiAvPjxwb2x5Z29uIHBvaW50cz0iOTcuNCw5MC4wIDYwLjAsMTExLjYgNjAuMCwxMDUuMSA5Ny40LDgzLjUiIGZpbGw9IiMzRjUxQjUiIC8+PHBvbHlnb24gcG9pbnRzPSI2MC4wLDYxLjkgOTcuNCw4My41IDYwLjAsMTA1LjEgMjIuNiw4My41IiBmaWxsPSIjQzVDQUU5IiAvPjxwb2x5Z29uIHBvaW50cz0iMjIuNiw3OS45IDYwLjAsMTAxLjUgNjAuMCw5NS4wIDIyLjYsNzMuNCIgZmlsbD0iIzk1NzVDRCIgLz48cG9seWdvbiBwb2ludHM9Ijk3LjQsNzkuOSA2MC4wLDEwMS41IDYwLjAsOTUuMCA5Ny40LDczLjQiIGZpbGw9IiM1RTM1QjEiIC8+PHBvbHlnb24gcG9pbnRzPSI2MC4wLDUxLjggOTcuNCw3My40IDYwLjAsOTUuMCAyMi42LDczLjQiIGZpbGw9IiNEMUM0RTkiIC8+PHBvbHlnb24gcG9pbnRzPSIyMi42LDY5LjggNjAuMCw5MS40IDYwLjAsODUuMCAyMi42LDYzLjQiIGZpbGw9IiM0RkMzRjciIC8+PHBvbHlnb24gcG9pbnRzPSI5Ny40LDY5LjggNjAuMCw5MS40IDYwLjAsODUuMCA5Ny40LDYzLjQiIGZpbGw9IiMwMjg4RDEiIC8+PHBvbHlnb24gcG9pbnRzPSI2MC4wLDQxLjggOTcuNCw2My40IDYwLjAsODUuMCAyMi42LDYzLjQiIGZpbGw9IiNCM0U1RkMiIC8+PC9zdmc+;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="580" y="356" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;Deployment&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;replicas 1&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="170" x="688" y="377" as="geometry" />
+        </mxCell>
+        <mxCell id="n_pod" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iOTgiIHJ4PSI0NCIgcnk9IjE0IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cG9seWdvbiBwb2ludHM9IjE5LjIsODYuMCA2MC4wLDEwOS42IDYwLjAsMTA0LjYgMTkuMiw4MS4wIiBmaWxsPSIjMjZBNjlBIiAvPjxwb2x5Z29uIHBvaW50cz0iMTAwLjgsODYuMCA2MC4wLDEwOS42IDYwLjAsMTA0LjYgMTAwLjgsODEuMCIgZmlsbD0iIzAwNzk2QiIgLz48cG9seWdvbiBwb2ludHM9IjYwLjAsNTcuNSAxMDAuOCw4MS4wIDYwLjAsMTA0LjYgMTkuMiw4MS4wIiBmaWxsPSIjQjJERkRCIiAvPjxwb2x5Z29uIHBvaW50cz0iMzYuNCw3NS44IDY4LjgsOTQuNSA2OC44LDc1LjggMzYuNCw1Ny4xIiBmaWxsPSIjMUU4OEU1IiAvPjxwb2x5Z29uIHBvaW50cz0iODMuNiw4Ni4wIDY4LjgsOTQuNSA2OC44LDc1LjggODMuNiw2Ny4zIiBmaWxsPSIjMTU2NUMwIiAvPjxwb2x5Z29uIHBvaW50cz0iNTEuMiw0OC42IDgzLjYsNjcuMyA2OC44LDc1LjggMzYuNCw1Ny4xIiBmaWxsPSIjNjRCNUY2IiAvPjwvc3ZnPg==;" value="" vertex="1">
+          <mxGeometry height="120" width="120" x="570" y="546" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;Pod&lt;/font&gt;：&lt;font face=&quot;Times New Roman&quot;&gt;aifish-backend&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;Flask&lt;/font&gt;＋&lt;font face=&quot;Times New Roman&quot;&gt;YOLOv8&lt;/font&gt;＋儀表板" vertex="1">
+          <mxGeometry height="58" width="300" x="480" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="n_probe" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iMTAwIiByeD0iMzQiIHJ5PSIxMCIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjE0Ii8+PHBhdGggZD0iTTYwIDk2IEMyMCA3MCAxOCA0MCAzOCAzMiBDNTAgMjcgNTggMzQgNjAgNDAgQzYyIDM0IDcwIDI3IDgyIDMyIEMxMDIgNDAgMTAwIDcwIDYwIDk2IFoiIGZpbGw9IiNFNTM5MzUiLz48cGF0aCBkPSJNNjAgOTYgQzIwIDcwIDE4IDQwIDM4IDMyIEM0NiAyOSA1MiAzMSA1NiAzNSBDNDAgNDAgMzYgNjYgNjAgOTYgWiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PHBvbHlsaW5lIHBvaW50cz0iMjYsNjAgNDQsNjAgNTAsNDggNTgsNzQgNjYsNTIgNzIsNjAgOTQsNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="960" y="356" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;fontStyle=1;" value="健康探針&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;GET /health&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="170" x="1068" y="377" as="geometry" />
+        </mxCell>
+        <mxCell id="n_pvc" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIxMC41IDEyLjAgOTkuMCA5OS4wIj48ZWxsaXBzZSBjeD0iNjAiIGN5PSI5NiIgcng9IjM4IiByeT0iMTIiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii4xNCIvPjxwYXRoIGQ9Ik0yOCA3NCBWOTQgQTMyIDExIDAgMCAwIDkyIDk0IFY3NCBaIiBmaWxsPSIjNTQ2RTdBIi8+PHBhdGggZD0iTTI4IDc0IFY5NCBBMzIgMTEgMCAwIDAgNjAgMTA1IFY4NSBBMzIgMTEgMCAwIDEgMjggNzQgWiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjEyIi8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNzQiIHJ4PSIzMiIgcnk9IjExIiBmaWxsPSIjQjBCRUM1IiBzdHJva2U9IiM0NTVBNjQiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSI4MiIgY3k9Ijk0IiByPSIyLjIiIGZpbGw9IiM2OUYwQUUiLz48cGF0aCBkPSJNMjggNTAgVjcwIEEzMiAxMSAwIDAgMCA5MiA3MCBWNTAgWiIgZmlsbD0iIzYwN0Q4QiIvPjxwYXRoIGQ9Ik0yOCA1MCBWNzAgQTMyIDExIDAgMCAwIDYwIDgxIFY2MSBBMzIgMTEgMCAwIDEgMjggNTAgWiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjEyIi8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNTAiIHJ4PSIzMiIgcnk9IjExIiBmaWxsPSIjQjBCRUM1IiBzdHJva2U9IiM0NTVBNjQiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjcwIiByPSIyLjIiIGZpbGw9IiM2OUYwQUUiLz48cGF0aCBkPSJNMjggMjYgVjQ2IEEzMiAxMSAwIDAgMCA5MiA0NiBWMjYgWiIgZmlsbD0iIzc4OTA5QyIvPjxwYXRoIGQ9Ik0yOCAyNiBWNDYgQTMyIDExIDAgMCAwIDYwIDU3IFYzNyBBMzIgMTEgMCAwIDEgMjggMjYgWiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjEyIi8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iMjYiIHJ4PSIzMiIgcnk9IjExIiBmaWxsPSIjQ0ZEOERDIiBzdHJva2U9IiM0NTVBNjQiIHN0cm9rZS13aWR0aD0iLjYiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjQ2IiByPSIyLjIiIGZpbGw9IiM2OUYwQUUiLz48L3N2Zz4=;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="960" y="556" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="&lt;font face=&quot;Times New Roman&quot;&gt;PVC aifish-runtime&lt;/font&gt;&lt;br&gt;資料庫・圖庫・畫面" vertex="1">
+          <mxGeometry height="58" width="300" x="860" y="658" as="geometry" />
+        </mxCell>
+        <mxCell id="n_user" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSI3LjUgMTMuMCAxMDUuMCAxMDUuMCI+PGVsbGlwc2UgY3g9IjYwIiBjeT0iMTA4IiByeD0iMzIiIHJ5PSI3IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cGF0aCBkPSJNMzAgMTA4IFY4MCBRMzAgNTggNjAgNTggUTkwIDU4IDkwIDgwIFYxMDggWiIgZmlsbD0iI0VDRUZGMSIvPjxwYXRoIGQ9Ik02MCA1OCBROTAgNTggOTAgODAgVjEwOCBINjAgWiIgZmlsbD0iIzkwQTRBRSIgb3BhY2l0eT0iLjU1Ii8+PHBhdGggZD0iTTUyIDYwIEw2MCA4MCBMNjggNjAiIGZpbGw9IiMxRTg4RTUiLz48cGF0aCBkPSJNNjAgODAgVjEwOCIgc3Ryb2tlPSIjQ0ZEOERDIiBzdHJva2Utd2lkdGg9IjIiLz48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImhkIiBjeD0iLjM4IiBjeT0iLjM1IiByPSIuNyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZFMEIyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTBBMjZFIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGNpcmNsZSBjeD0iNjAiIGN5PSIzOCIgcj0iMjAiIGZpbGw9InVybCgjaGQpIi8+PHBhdGggZD0iTTQwIDM2IFE0MiAxNiA2MCAxNiBRODAgMTYgODAgMzYgUTcyIDI2IDYwIDI2IFE0OCAyNiA0MCAzNiBaIiBmaWxsPSIjM0UyNzIzIi8+PC9zdmc+;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="1340" y="436" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="研究人員&lt;br&gt;瀏覽器&lt;font face=&quot;Times New Roman&quot;&gt; localhost:5000&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="1240" y="538" as="geometry" />
+        </mxCell>
+        <mxCell id="n_pi" parent="1" style="shape=image;verticalLabelPosition=bottom;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIxOS4wIDE4LjMgOTcuNiA5Ny42Ij48ZWxsaXBzZSBjeD0iNjcuOCIgY3k9IjcwLjUiIHJ4PSI0NS44IiByeT0iMjUuMiIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjE0Ii8+PHBvbHlnb24gcG9pbnRzPSIyNS40LDY0LjAgNzUuNiw5My4wIDc1LjYsODkuMCAyNS40LDYwLjAiIGZpbGw9IiMyRTdEMzIiIC8+PHBvbHlnb24gcG9pbnRzPSIxMTAuMiw3My4wIDc1LjYsOTMuMCA3NS42LDg5LjAgMTEwLjIsNjkuMCIgZmlsbD0iIzFCNUUyMCIgLz48cG9seWdvbiBwb2ludHM9IjYwLjAsNDAuMCAxMTAuMiw2OS4wIDc1LjYsODkuMCAyNS40LDYwLjAiIGZpbGw9IiM0M0EwNDciIC8+PHBvbHlnb24gcG9pbnRzPSI1NC44LDYzLjAgNjUuMiw2OS4wIDY1LjIsNjYuMCA1NC44LDYwLjAiIGZpbGw9IiMyNjMyMzgiIC8+PHBvbHlnb24gcG9pbnRzPSI3NS42LDYzLjAgNjUuMiw2OS4wIDY1LjIsNjYuMCA3NS42LDYwLjAiIGZpbGw9IiMxQzI2MkIiIC8+PHBvbHlnb24gcG9pbnRzPSI2NS4yLDU0LjAgNzUuNiw2MC4wIDY1LjIsNjYuMCA1NC44LDYwLjAiIGZpbGw9IiM0NTVBNjQiIC8+PHBvbHlnb24gcG9pbnRzPSI4OS40LDY5LjAgOTkuOCw3NS4wIDk5LjgsNjYuMCA4OS40LDYwLjAiIGZpbGw9IiNCMEJFQzUiIC8+PHBvbHlnb24gcG9pbnRzPSIxMDguNSw3MC4wIDk5LjgsNzUuMCA5OS44LDY2LjAgMTA4LjUsNjEuMCIgZmlsbD0iIzkwQTRBRSIgLz48cG9seWdvbiBwb2ludHM9Ijk4LjEsNTUuMCAxMDguNSw2MS4wIDk5LjgsNjYuMCA4OS40LDYwLjAiIGZpbGw9IiNFQ0VGRjEiIC8+PHBvbHlnb24gcG9pbnRzPSI3OS4xLDc1LjAgODkuNCw4MS4wIDg5LjQsNzIuMCA3OS4xLDY2LjAiIGZpbGw9IiNCMEJFQzUiIC8+PHBvbHlnb24gcG9pbnRzPSI5OC4xLDc2LjAgODkuNCw4MS4wIDg5LjQsNzIuMCA5OC4xLDY3LjAiIGZpbGw9IiM5MEE0QUUiIC8+PHBvbHlnb24gcG9pbnRzPSI4Ny43LDYxLjAgOTguMSw2Ny4wIDg5LjQsNzIuMCA3OS4xLDY2LjAiIGZpbGw9IiNFQ0VGRjEiIC8+PHBvbHlnb24gcG9pbnRzPSI2Ni45LDgyLjAgNzcuMyw4OC4wIDc3LjMsNzguMCA2Ni45LDcyLjAiIGZpbGw9IiM5MEE0QUUiIC8+PHBvbHlnb24gcG9pbnRzPSI4Ni44LDgyLjUgNzcuMyw4OC4wIDc3LjMsNzguMCA4Ni44LDcyLjUiIGZpbGw9IiM3ODkwOUMiIC8+PHBvbHlnb24gcG9pbnRzPSI3Ni41LDY2LjUgODYuOCw3Mi41IDc3LjMsNzguMCA2Ni45LDcyLjAiIGZpbGw9IiNDRkQ4REMiIC8+PHBvbHlnb24gcG9pbnRzPSI1Ny40LDQzLjUgOTIuMCw2My41IDkyLjAsNjAuNSA1Ny40LDQwLjUiIGZpbGw9IiNGOUE4MjUiIC8+PHBvbHlnb24gcG9pbnRzPSI5NS41LDYxLjUgOTIuMCw2My41IDkyLjAsNjAuNSA5NS41LDU4LjUiIGZpbGw9IiNGNTdGMTciIC8+PHBvbHlnb24gcG9pbnRzPSI2MC45LDM4LjUgOTUuNSw1OC41IDkyLjAsNjAuNSA1Ny40LDQwLjUiIGZpbGw9IiNGRkQ1NEYiIC8+PC9zdmc+;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="1340" y="676" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=center;fontStyle=1;" value="樹莓派監測站&lt;br&gt;&lt;font face=&quot;Times New Roman&quot;&gt;Django :8000&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="1240" y="778" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#1E88E5;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="110" y="456" as="sourcePoint" />
+            <mxPoint x="110" y="556" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c16" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=none;opacity=100;fontStyle=1;fontColor=#1E88E5;" value="&lt;font face=&quot;Times New Roman&quot;&gt;A.0 &lt;/font&gt;建置映像" vertex="1">
+          <mxGeometry height="30" width="156" x="116" y="481" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#1E88E5;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="30" y="576" />
+              <mxPoint x="30" y="166" />
+            </Array>
+            <mxPoint x="60" y="576" as="sourcePoint" />
+            <mxPoint x="650" y="166" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c17" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=#FFFFFF;opacity=100;fontStyle=1;fontColor=#1E88E5;" value="&lt;font face=&quot;Times New Roman&quot;&gt;A.1 &lt;/font&gt;推送" vertex="1">
+          <mxGeometry height="30" width="112" x="36" y="191" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#1E88E5;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="250" y="406" />
+              <mxPoint x="250" y="318" />
+              <mxPoint x="630" y="318" />
+            </Array>
+            <mxPoint x="160" y="406" as="sourcePoint" />
+            <mxPoint x="630" y="356" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c18" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=none;opacity=100;fontStyle=1;fontColor=#1E88E5;" value="&lt;font face=&quot;Times New Roman&quot;&gt;A.2 kubectl apply&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="211" x="296" y="326" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#1E88E5;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="610" y="456" as="sourcePoint" />
+            <mxPoint x="610" y="546" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c19" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=none;opacity=100;fontStyle=1;fontColor=#1E88E5;" value="&lt;font face=&quot;Times New Roman&quot;&gt;A.3 &lt;/font&gt;建立&lt;font face=&quot;Times New Roman&quot;&gt; Pod&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="156" x="466" y="481" as="geometry" />
+        </mxCell>
+        <mxCell id="s4b" edge="1" parent="1" source="n_cm" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#1E88E5;endArrow=block;endFill=1;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0.042;entryY=0.626;entryDx=0;entryDy=0;entryPerimeter=0;" target="n_dep" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="420" y="401" as="sourcePoint" />
+            <mxPoint x="580" y="406" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s5" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#E53935;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="796" />
+              <mxPoint x="240" y="620" />
+            </Array>
+            <mxPoint x="160" y="796" as="sourcePoint" />
+            <mxPoint x="320" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c20" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=none;opacity=100;fontStyle=1;fontColor=#E53935;" value="&lt;font face=&quot;Times New Roman&quot;&gt;B.0 &lt;/font&gt;上傳畫面" vertex="1">
+          <mxGeometry height="30" width="156" x="148" y="806" as="geometry" />
+        </mxCell>
+        <mxCell id="s5b" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#E53935;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="420" y="606" as="sourcePoint" />
+            <mxPoint x="570" y="606" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s6" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#E53935;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="688" y="610" as="sourcePoint" />
+            <mxPoint x="958" y="610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c21" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=none;opacity=100;fontStyle=1;fontColor=#E53935;" value="&lt;font face=&quot;Times New Roman&quot;&gt;B.1 &lt;/font&gt;偵測後寫入" vertex="1">
+          <mxGeometry height="30" width="178" x="760" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="s7" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#E53935;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1285" y="486" />
+              <mxPoint x="1285" y="856" />
+              <mxPoint x="500" y="856" />
+              <mxPoint x="500" y="636" />
+            </Array>
+            <mxPoint x="1340" y="486" as="sourcePoint" />
+            <mxPoint x="420" y="636" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c22" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=none;opacity=100;fontStyle=1;fontColor=#E53935;" value="&lt;font face=&quot;Times New Roman&quot;&gt;B.2 &lt;/font&gt;瀏覽儀表板" vertex="1">
+          <mxGeometry height="30" width="178" x="790" y="816" as="geometry" />
+        </mxCell>
+        <mxCell id="s8" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#E53935;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1340" y="726" as="sourcePoint" />
+            <mxPoint x="1285" y="726" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c23" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=none;opacity=100;fontStyle=1;fontColor=#E53935;" value="&lt;font face=&quot;Times New Roman&quot;&gt;B.3 &lt;/font&gt;讀取結果" vertex="1">
+          <mxGeometry height="30" width="156" x="1110" y="726" as="geometry" />
+        </mxCell>
+        <mxCell id="s9" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#8E24AA;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="860" y="406" />
+              <mxPoint x="860" y="570" />
+            </Array>
+            <mxPoint x="960" y="406" as="sourcePoint" />
+            <mxPoint x="690" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c24" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=none;opacity=100;fontStyle=1;fontColor=#8E24AA;" value="&lt;font face=&quot;Times New Roman&quot;&gt;C.0 &lt;/font&gt;連續&lt;font face=&quot;Times New Roman&quot;&gt; 3 &lt;/font&gt;次失敗" vertex="1">
+          <mxGeometry height="30" width="211" x="866" y="461" as="geometry" />
+        </mxCell>
+        <mxCell id="s10" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#8E24AA;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="650" y="456" as="sourcePoint" />
+            <mxPoint x="650" y="546" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c25" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=none;opacity=100;fontStyle=1;fontColor=#8E24AA;" value="&lt;font face=&quot;Times New Roman&quot;&gt;C.1 &lt;/font&gt;自動重啟" vertex="1">
+          <mxGeometry height="30" width="156" x="656" y="481" as="geometry" />
+        </mxCell>
+        <mxCell id="s11" edge="1" parent="1" style="edgeStyle=none;html=1;rounded=0;strokeWidth=3;strokeColor=#8E24AA;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="958" y="640" as="sourcePoint" />
+            <mxPoint x="688" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c26" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;labelBackgroundColor=none;fillColor=none;opacity=100;fontStyle=1;fontColor=#8E24AA;" value="&lt;font face=&quot;Times New Roman&quot;&gt;C.2 &lt;/font&gt;資料保留" vertex="1">
+          <mxGeometry height="30" width="156" x="710" y="646" as="geometry" />
+        </mxCell>
+        <mxCell id="lg" parent="1" style="rounded=1;arcSize=6;strokeColor=#212121;strokeWidth=2;fillColor=#FFFFFF;" value="" vertex="1">
+          <mxGeometry height="160" width="405" x="1180" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;fontStyle=1;" value="情境說明" vertex="1">
+          <mxGeometry height="30" width="120" x="1194" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="lg0" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#1E88E5;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1198" y="126" as="sourcePoint" />
+            <mxPoint x="1250" y="126" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c28" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;fontStyle=1;fontColor=#1E88E5;" value="&lt;font face=&quot;Times New Roman&quot;&gt;A&lt;/font&gt;　部署上線（&lt;font face=&quot;Times New Roman&quot;&gt;A.0&lt;/font&gt;～&lt;font face=&quot;Times New Roman&quot;&gt;A.3&lt;/font&gt;）" vertex="1">
+          <mxGeometry height="30" width="320" x="1260" y="111" as="geometry" />
+        </mxCell>
+        <mxCell id="lg1" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#E53935;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1198" y="160" as="sourcePoint" />
+            <mxPoint x="1250" y="160" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c29" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;fontStyle=1;fontColor=#E53935;" value="&lt;font face=&quot;Times New Roman&quot;&gt;B&lt;/font&gt;　偵測服務（&lt;font face=&quot;Times New Roman&quot;&gt;B.0&lt;/font&gt;～&lt;font face=&quot;Times New Roman&quot;&gt;B.3&lt;/font&gt;）" vertex="1">
+          <mxGeometry height="30" width="320" x="1260" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="lg2" edge="1" parent="1" style="edgeStyle=none;html=1;strokeWidth=3;strokeColor=#8E24AA;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1198" y="194" as="sourcePoint" />
+            <mxPoint x="1250" y="194" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c30" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=標楷體;fontSize=20;align=left;fontStyle=1;fontColor=#8E24AA;" value="&lt;font face=&quot;Times New Roman&quot;&gt;C&lt;/font&gt;　故障自我修復（&lt;font face=&quot;Times New Roman&quot;&gt;C.0&lt;/font&gt;～&lt;font face=&quot;Times New Roman&quot;&gt;C.2&lt;/font&gt;）" vertex="1">
+          <mxGeometry height="30" width="320" x="1260" y="179" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
