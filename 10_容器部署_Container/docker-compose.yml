@@ -1,0 +1,21 @@
+# ============================================================================
+# 檔案 File：docker-compose.yml
+# 中文：用 Docker Compose 一行指令啟動 AI Fish 後端＋儀表板（http://localhost:5000）
+# English: Start the AI Fish backend + dashboard with one Docker Compose command
+# 執行／位置 Usage：02_Docker啟動_ComposeUp.bat（等同 docker compose -f 10_容器部署_Container/docker-compose.yml up -d）
+# ============================================================================
+name: aifish
+services:
+  backend:
+    image: bobbq/aifish-backend:1.0
+    build:
+      context: ..                                  # 建置內容＝專案根目錄（實際只送白名單檔案）
+      dockerfile: 10_容器部署_Container/Dockerfile
+    container_name: aifish-backend
+    ports:
+      - "5000:5000"                                # Unity 與瀏覽器照常連 localhost:5000
+    volumes:
+      - aifish-runtime:/app/7_執行資料_Runtime      # 資料庫與圖庫放在具名磁碟區，重建容器資料也不會遺失
+    restart: unless-stopped                        # 後端意外結束時 Docker 自動重新啟動
+volumes:
+  aifish-runtime:

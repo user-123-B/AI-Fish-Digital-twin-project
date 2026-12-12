@@ -1,0 +1,6 @@
+# 中文：AI Fish 專用命名空間（所有資源放在一起，移除時一次刪乾淨）
+# English: Namespace for all AI Fish resources
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aifish

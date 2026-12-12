@@ -1,0 +1,13 @@
+# 中文：對外服務：Docker Desktop 會把 LoadBalancer 開在 localhost:5000，Unity 與瀏覽器照常連線
+# English: LoadBalancer service exposed on localhost:5000 by Docker Desktop
+apiVersion: v1
+kind: Service
+metadata:
+  name: aifish-backend
+  namespace: aifish
+spec:
+  type: LoadBalancer
+  selector: {app: aifish-backend}
+  ports:
+    - port: 5000
+      targetPort: 5000

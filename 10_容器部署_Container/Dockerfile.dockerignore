@@ -1,0 +1,10 @@
+# 只把容器需要的檔案送進建置（白名單），資料集、報告書、封存資料都不會被打包
+*
+!1_儀表板_Dashboard/index.html
+!2_後端_Backend/*.py
+!5_模型權重_Models/best_sim.pt
+!5_模型權重_Models/best_real.pt
+!7_執行資料_Runtime/fish_ecosystem.db
+!7_執行資料_Runtime/real_gallery
+!7_執行資料_Runtime/sim_frames
+!10_容器部署_Container/entrypoint.sh

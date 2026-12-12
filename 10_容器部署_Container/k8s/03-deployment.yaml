@@ -1,0 +1,51 @@
+# ============================================================================
+# 中文：後端部署：1 份後端（SQLite 只能單一寫入者），三種健康檢查，當掉或沒回應時 Kubernetes 自動重啟
+# English: Backend deployment with startup/readiness/liveness probes for self-healing
+# ============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aifish-backend
+  namespace: aifish
+  labels: {app: aifish-backend}
+spec:
+  replicas: 1                      # SQLite 資料庫只允許一個寫入者，所以固定 1 份
+  strategy: {type: Recreate}       # 更新時先停舊的再開新的，避免兩個後端同時寫同一個資料庫
+  selector:
+    matchLabels: {app: aifish-backend}
+  template:
+    metadata:
+      labels: {app: aifish-backend}
+    spec:
+      containers:
+        - name: backend
+          image: bobbq/aifish-backend:1.0
+          imagePullPolicy: IfNotPresent   # 本機有映像就直接用，沒有才從 Docker Hub 下載
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef: {name: aifish-config}
+          volumeMounts:
+            - name: runtime
+              mountPath: /app/7_執行資料_Runtime
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {cpu: "2", memory: 3Gi}
+          # 啟動檢查：載入兩個 YOLO 模型需要時間，最多等 3 分鐘，期間不做存活檢查
+          startupProbe:
+            httpGet: {path: /health, port: 5000}
+            periodSeconds: 5
+            failureThreshold: 36
+          # 就緒檢查：/health 正常才把流量導進來
+          readinessProbe:
+            httpGet: {path: /health, port: 5000}
+            periodSeconds: 10
+          # 存活檢查：連續 3 次（約 30 秒）沒回應就判定卡住，自動重啟容器
+          livenessProbe:
+            httpGet: {path: /health, port: 5000}
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: runtime
+          persistentVolumeClaim: {claimName: aifish-runtime}

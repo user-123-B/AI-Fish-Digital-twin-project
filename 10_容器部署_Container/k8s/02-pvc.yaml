@@ -1,0 +1,12 @@
+# 中文：持久磁碟區：資料庫、真實端圖庫、虛擬端畫面（Pod 重啟或重建，資料都還在）
+# English: Persistent volume claim for the database and image folders
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aifish-runtime
+  namespace: aifish
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

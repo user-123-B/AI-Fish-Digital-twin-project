@@ -1,0 +1,10 @@
+# 中文：環境設定（時區、輸出編碼），改設定不用重建映像
+# English: Environment settings, changeable without rebuilding the image
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aifish-config
+  namespace: aifish
+data:
+  TZ: Asia/Taipei
+  PYTHONIOENCODING: utf-8
