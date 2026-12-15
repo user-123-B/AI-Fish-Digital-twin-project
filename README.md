@@ -82,9 +82,12 @@ Django 監測站讀取結果，LED 燈號與蜂鳴器提示可信度，SG90 投�
 
 # 容器化 D&K
 
-<img width="1847" height="989" alt="image" src="https://github.com/user-attachments/assets/25ac5fa8-fd80-4170-843e-ee97f0f14b03" />
+<img width="1100" height="800" alt="AI_Fish_容器部署架構圖-容器化部署架構 drawio" src="https://github.com/user-attachments/assets/89551128-2ed5-4700-a142-f863facfc362" />
 
-<img width="1820" height="900" alt="image" src="https://github.com/user-attachments/assets/abaf80d6-389e-49f8-b1ce-94cebe03b7e3" />
+<img width="1100" height="800" alt="AI_Fish_容器部署架構圖-容器部署運作腳本 drawio" src="https://github.com/user-attachments/assets/e6727f19-c228-490f-8aba-73ebadc2c9f8" />
+
+
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/abaf80d6-389e-49f8-b1ce-94cebe03b7e3" />
 
 # 示範鏈接DEMO
 
