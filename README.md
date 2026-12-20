@@ -63,6 +63,9 @@ Vue 3＋Chart.js：Web儀表板5個分頁，即時顯示指標、體長分佈、
 
 Django 監測站讀取結果，LED 燈號與蜂鳴器提示可信度，SG90 投餵時亮 RGB 藍燈
 
+<img width="630" height="354" alt="image" src="https://github.com/user-attachments/assets/4c4f08b2-b2ad-42e6-b428-f7c495ab2c1d" />
+
+
 # 系統架構：
 
 # AI FISH 架構圖：
