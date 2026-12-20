@@ -125,7 +125,7 @@ Unity 虛擬魚池畫面（共用片段）：
 				if (d.live) { badge('● Unity 即時', 'ok'); msg('Black_Tilapia＝黑色吳郭魚、Red_Tilapia＝紅色吳郭魚；彩色框＝列入量測（L_ 體長、W_ 體重、信心度），灰框＝不列入'); }
 				else if (d.source === 'mock') { badge('模擬餵送器', 'warn'); msg('目前是模擬餵送器的畫面，不是 Unity；要看 Unity 請關掉模擬餵送器視窗'); }
 				else { badge('非即時', 'warn'); msg(`Unity 沒有在送畫面，顯示的是 ${d.time} 的最後一幀；請在電腦上開 Unity 按 Play`); }
-				if (d.id !== lastId) { lastId = d.id; img.src = d.img; } else if (img.complete && img.naturalWidth) { draw(); }
+				if (d.id !== lastId && (img.complete || !img.getAttribute('src'))) { lastId = d.id; img.src = d.img; } else if (img.complete && img.naturalWidth) { draw(); }
 			}).fail(() => { badge('讀取失敗', 'err'); msg('監測站讀取失敗'); }).always(() => busy = false);
 		}
 		poll(); setInterval(poll, 1000);

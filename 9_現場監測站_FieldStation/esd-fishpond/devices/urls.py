@@ -26,4 +26,7 @@ urlpatterns = [
     path('api/fish/history', views.api_fish_history, name='api_fish_history'),
     path('api/fish/frame', views.api_fish_frame, name='api_fish_frame'),
     path('api/fish/frame.jpg', views.api_fish_frame_img, name='api_fish_frame_img'),
+    # 水質（模擬感測器）：最新讀值、趨勢、展示情境
+    path('api/water', views.api_water, name='api_water'),
+    path('api/water/scenario', views.api_water_scenario, name='api_water_scenario'),
 ]

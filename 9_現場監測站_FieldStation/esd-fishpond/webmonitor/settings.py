@@ -14,6 +14,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-v%his4=(c1ouaot)ul-b2^-(vs8e-vfc&dgk*o)27mtdg^$h!6'
 DEBUG = True
 ALLOWED_HOSTS = ['*']          # 平板、手機、筆電都可以用樹莓派 IP 連入
+# 手機用 Cloudflare／localhost.run 公開網址（https）連入時，允許網頁上的按鈕送出 POST
+CSRF_TRUSTED_ORIGINS = ['https://*.trycloudflare.com', 'https://*.lhr.life', 'https://*.localhost.run']
 
 INSTALLED_APPS = [
     'django.contrib.staticfiles',

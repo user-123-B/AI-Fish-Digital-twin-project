@@ -1,7 +1,7 @@
 # ============================================================================
 # 檔案 File：models.py
-# 中文：監測站資料模型：設定、每批結果、投餵紀錄、事件紀錄
-# English: Station data models: settings, batch records, feed log and event log
+# 中文：監測站資料模型：設定、每批結果、投餵紀錄、事件紀錄、水質讀值
+# English: Station data models: settings, batch records, feed log, event log and water-quality readings
 # 執行／位置 Usage：Django ORM
 # ============================================================================
 """魚池現場監測站的資料模型（SQLite：db.sqlite3）。
@@ -10,6 +10,7 @@
   BatchRecord   ：每一批整批體型估測結果（由專題後端 /api/batch/results 讀取）
   FeedLog       ：投餵紀錄（自動／手動；未投餵時記錄原因）
   EventLog      ：系統事件（狀態改變、投餵、設定修改）
+  WaterReading  ：水質讀值（溶氧、pH、水溫、濁度、TDS；每 10 秒一筆，保留 7 天）
 """
 
 from django.db import models
@@ -105,3 +106,25 @@ class EventLog(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+
+class WaterReading(models.Model):
+    """一筆水質讀值（目前來源為模擬感測器 sim；接上實體感測器後為 sensor）。"""
+
+    created_at = models.DateTimeField('時間', auto_now_add=True, db_index=True)
+    do_mgl = models.FloatField('溶氧(mg/L)', null=True)
+    ph = models.FloatField('pH', null=True)
+    temp_c = models.FloatField('水溫(°C)', null=True)
+    turbidity_ntu = models.FloatField('濁度(NTU)', null=True)
+    tds_ppm = models.FloatField('TDS(ppm)', null=True)
+    source = models.CharField('來源', max_length=10, default='sim')        # sim 模擬 / sensor 實體感測器
+    status = models.CharField('水質狀態', max_length=10, default='ok')     # ok / warn / danger
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def as_dict(self):
+        from django.utils import timezone
+        return {'time': timezone.localtime(self.created_at).strftime('%m-%d %H:%M:%S'),
+                'ts': self.created_at.timestamp(), 'do_mgl': self.do_mgl, 'ph': self.ph, 'temp_c': self.temp_c,
+                'turbidity_ntu': self.turbidity_ntu, 'tds_ppm': self.tds_ppm, 'source': self.source, 'status': self.status}

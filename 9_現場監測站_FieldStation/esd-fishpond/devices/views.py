@@ -6,7 +6,7 @@
 # ============================================================================
 """網頁與 API。
 
-頁面：/  魚池監測（平板／手機／筆電瀏覽器）：可信度、最新一批結果、Unity 畫面、投餵、設定、LED 測試、事件
+頁面：/  魚池監測（平板／手機／筆電瀏覽器）：可信度、最新一批結果、Unity 畫面、水質、投餵、設定、LED 測試、事件
 """
 
 import json
@@ -20,7 +20,7 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
-from . import feeder, fishpond, leds, monitor
+from . import feeder, fishpond, leds, monitor, water
 from .models import BatchRecord, EventLog, FeedLog, MonitorConfig
 
 logger = logging.getLogger(__name__)
@@ -104,7 +104,9 @@ def api_fish_status(request):
     state = fishpond.latest_state()
     config = MonitorConfig.load()
     latest = state['latest']
-    plan = fishpond.feed_plan(latest, config) if latest and latest.get('code') == 'trusted' else None
+    w = water.latest_eval()
+    plan = (fishpond.feed_plan(latest, config, w)
+            if latest and latest.get('code') == 'trusted' and not (w and w['stop_feed']) else None)
     last_feed = FeedLog.objects.first()
     return JsonResponse({
         'status': state['status'], 'latest': latest, 'running': state['running'],
@@ -114,6 +116,7 @@ def api_fish_status(request):
         'config': config.as_dict(),
         'led': leds.last_action(),
         'monitor_running': monitor.is_running(),
+        'water': w,
     })
 
 
@@ -278,3 +281,35 @@ def api_fish_frame_img(request):
     resp = HttpResponse(body, content_type='image/jpeg')
     resp['Cache-Control'] = 'no-store'
     return resp
+
+
+# ============================================================ 水質（目前為模擬感測器）
+@require_GET
+def api_water(request):
+    """最新水質、判斷結果與最近 N 分鐘趨勢：?minutes=60"""
+    monitor.ensure_started()
+    try:
+        minutes = max(5, min(24 * 60, int(request.GET.get('minutes', 60))))
+    except ValueError:
+        minutes = 60
+    latest = water.latest()
+    return JsonResponse({
+        'latest': latest, 'eval': water.evaluate(latest) if latest else None,
+        'history': water.history(minutes), 'minutes': minutes,
+        'scenario': water.scenario(), 'scenarios': [{'key': k, 'name': v[0]} for k, v in water.SCENARIOS.items()],
+        'sensors': [{'key': k, 'name': n, 'unit': u, 'digits': d, 'range': water.RANGE_TEXT[k], 'limits': water.LIMITS[k]}
+                    for k, n, u, d in water.SENSORS],
+        'source': latest['source'] if latest else 'sim',
+    })
+
+
+@require_POST
+def api_water_scenario(request):
+    """切換模擬感測器的展示情境：{"scenario": "normal" | "low_do" | "ph_high" | "cold" | "turbid"}"""
+    data = _json_body(request) or {}
+    key = data.get('scenario')
+    if key not in water.SCENARIOS:
+        return JsonResponse({'ok': False, 'message': '未知的情境'}, status=400)
+    water.set_scenario(key)
+    monitor.log_event(f'模擬水質情境：{water.SCENARIOS[key][0]}')
+    return JsonResponse({'ok': True, 'scenario': key, 'message': f'已切換為「{water.SCENARIOS[key][0]}」，約 30 秒內數值會漸變過去'})

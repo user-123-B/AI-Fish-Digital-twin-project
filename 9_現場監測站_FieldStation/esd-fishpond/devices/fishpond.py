@@ -18,6 +18,7 @@
   abnormal     平均體長超出正常範圍 → 紅燈快閃（命令 7），不投餵
   insufficient 合格樣本數 < 門檻    → 黃燈雙閃（命令 10），不投餵（專題報告：30 個以上整批誤差才穩定）
   trusted      樣本足夠且體型正常   → 綠燈恆亮（命令 5），可自動投餵
+  water        水質異常（優先於以上全部）→ 紅燈快閃（命令 7），不投餵；水溫偏離適溫時投餵量減半（water.py）
 
 投餵量 = 估計總重 × 投餵率；伺服馬達轉動次數 = 投餵量 ÷ 每轉投餵量（四捨五入，至少 1、至多 max_turns）。
   估計總重 = 估測平均體重 × 放養尾數（養殖場放養時已知尾數；本系統由後端提供）
@@ -42,12 +43,14 @@ STATUS_INFO = {
     'abnormal': ('體型異常', 'danger', '7', '平均體長超出正常範圍，請檢查魚群、鏡頭或校正設定；暫停投餵'),
     'insufficient': ('樣本不足', 'warning', '10', '合格樣本不足，估測結果尚不可信，請延長拍攝時間；暫停投餵'),
     'trusted': ('估測可信', 'success', '5', '樣本足夠且體型正常，可依估測結果投餵'),
+    # 水質優先：溶氧、pH 或水溫超出安全範圍時，不論估測結果都亮紅燈並暫停投餵（見 water.py）
+    'water': ('水質異常', 'danger', '7', '溶氧、pH 或水溫超出安全範圍，暫停投餵；請先處理水質（開增氧機、換水）'),
 }
 
 FETCH_TIMEOUT = 5          # 讀取後端的逾時秒數
 
 _state_lock = threading.Lock()
-_state = {'code': None, 'latest': None, 'running': None, 'checked_at': None, 'error': None}
+_state = {'code': None, 'latest': None, 'running': None, 'checked_at': None, 'error': None, 'water': None}
 _primed = False            # 啟動後第一次成功讀取：把既有批次記為已處理，不補投餵
 _last_code = None
 
@@ -137,7 +140,7 @@ def table_rate(mean_wt):
     return FEED_TABLE[-1][1], FEED_TABLE[-1][2]
 
 
-def feed_plan(s, config):
+def feed_plan(s, config, water=None):
     """依一批可信的結果計算投餵量。回傳 {grams 應投, turns 轉動次數, dispensed 本次實際投, capped 是否超過單次上限,
     rate 投餵率, basis 依據}；無法計算時回傳 None。超過單次上限時只投上限的量，其餘由下次（或分次）投餵。"""
     if not s or not s.get('total_kg'):
@@ -147,7 +150,11 @@ def feed_plan(s, config):
         basis = f'FAO 投餵表（平均體重 {s["mean_wt"]} g，{band}）'
     else:
         rate, basis = config.feed_rate, '固定投餵率'
-    grams = round(s['total_kg'] * 1000 * rate / 100, 1)
+    grams = s['total_kg'] * 1000 * rate / 100
+    if water and 0 < water.get('feed_factor', 1) < 1:          # 水溫偏離適溫：魚食慾下降，投餵量打折
+        grams *= water['feed_factor']
+        basis += f'；水溫偏離適溫 × {water["feed_factor"]}'
+    grams = round(grams, 1)
     need = int(round(grams / config.grams_per_turn)) if config.grams_per_turn > 0 else 0
     turns = max(1, min(config.max_turns, need))
     return {'grams': grams, 'turns': turns, 'dispensed': round(turns * config.grams_per_turn, 1),
@@ -159,13 +166,17 @@ def decide_feed(s, config, source='自動'):
     from . import feeder
     from .models import FeedLog
     from .monitor import log_event
+    from . import water as wq
     code = s.get('code') or judge(s, config)
+    w = wq.latest_eval()
+    if code == 'trusted' and w and w['stop_feed']:
+        code = 'water'
     if code != 'trusted':
         reason = f"{s['name']}：{STATUS_INFO[code][0]}，暫停投餵"
         FeedLog.objects.create(batch_id=s['id'], source=source, executed=False, reason=reason)
         log_event(reason, 'warning')
         return False, reason
-    plan = feed_plan(s, config)
+    plan = feed_plan(s, config, w)
     if not plan:
         reason = f"{s['name']}：無估計總重，無法計算投餵量"
         FeedLog.objects.create(batch_id=s['id'], source=source, executed=False, reason=reason)
@@ -223,8 +234,12 @@ def check_once(config):
     except (URLError, OSError, ValueError) as e:
         # 讀不到後端時視為「等待量測資料」（不另設連線異常燈號），錯誤原因保留在狀態中供網頁顯示
         code, latest, running, error = 'waiting', None, None, str(e) or e.__class__.__name__
+    from . import water as wq
+    w = wq.latest_eval()
+    if w and w['stop_feed']:
+        code = 'water'                           # 水質異常優先：紅燈、暫停投餵
     with _state_lock:
-        _state.update(code=code, latest=latest, running=running, checked_at=timezone.now(), error=error)
+        _state.update(code=code, latest=latest, running=running, checked_at=timezone.now(), error=error, water=w)
     if code != _last_code:
         level = {'trusted': 'info', 'measuring': 'info', 'waiting': 'info', 'insufficient': 'warning'}.get(code, 'danger')
         log_event(f"魚池狀態：{STATUS_INFO[code][0]}", level)
@@ -250,4 +265,4 @@ def reset():
     global _primed, _last_code
     _primed, _last_code = False, None
     with _state_lock:
-        _state.update(code=None, latest=None, running=None, checked_at=None, error=None)
+        _state.update(code=None, latest=None, running=None, checked_at=None, error=None, water=None)

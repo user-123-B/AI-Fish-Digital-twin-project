@@ -91,18 +91,18 @@ def _worker(args):
         _lock.release()
 
 
-def run(cmd, *extra, source='手動'):
+def run(cmd, *extra, source='手動', message=None):
     """嘗試執行一個 LED 命令。
 
     參數 cmd 為 '1'~'5'、'7'~'10'；extra 為額外參數（'beep' 響蜂鳴器）；
-    source 記錄是誰觸發的（'手動' 或 '自動'）。
+    source 記錄是誰觸發的（'手動' 或 '自動'）；message 可改寫顯示的訊息（例如水質異常同樣用紅燈快閃）。
     回傳 (是否已開始執行, 要顯示的訊息)。若已有動作在執行，不會排隊，直接回傳 False。
     """
     if cmd not in LED_MESSAGES:
         return False, '無效的命令!'
     if not _lock.acquire(blocking=False):
         return False, 'LED燈正在執行中，請稍候!'
-    message = LED_MESSAGES[cmd]
+    message = message or LED_MESSAGES[cmd]
     with _last_guard:
         _last.update(cmd=cmd, message=message, source=source, time=timezone.now(),
                      seq=_last['seq'] + 1, started=time.monotonic(), beep='beep' in map(str, extra))

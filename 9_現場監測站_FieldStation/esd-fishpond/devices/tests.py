@@ -402,3 +402,86 @@ class RgbTestApiTests(TestCase):
         h = self.client.get('/api/hw').json()
         self.assertIn('rgb', h); self.assertIn('busy', h['rgb']); self.assertIn('beep', h['led'])
 
+
+
+class WaterQualityTests(TestCase):
+    """驗證水質模擬感測器、判斷規則，以及水質異常時「紅燈、暫停投餵」。"""
+
+    def setUp(self):
+        from devices import fishpond, water
+        fishpond.reset()
+        water.reset()
+
+    def post_json(self, url, data):
+        return self.client.post(url, json.dumps(data), content_type='application/json')
+
+    def tick(self, n=1):
+        from devices import water
+        from devices.models import MonitorConfig
+        with mock.patch('devices.water.push'):
+            for _ in range(n):
+                ev = water.tick(MonitorConfig.load())
+        return ev
+
+    def test_evaluate_rules(self):
+        from devices.water import evaluate
+        ok = {'do_mgl': 6.5, 'ph': 7.5, 'temp_c': 28, 'turbidity_ntu': 20, 'tds_ppm': 400}
+        self.assertEqual(evaluate(ok)['status'], 'ok')
+        self.assertEqual(evaluate(dict(ok, do_mgl=4.0))['status'], 'warn')
+        e = evaluate(dict(ok, do_mgl=2.5))
+        self.assertEqual((e['status'], e['stop_feed'], e['feed_factor']), ('danger', True, 0.0))
+        self.assertTrue(evaluate(dict(ok, ph=9.3))['stop_feed'])
+        e = evaluate(dict(ok, temp_c=19))
+        self.assertEqual((e['status'], e['stop_feed'], e['feed_factor']), ('warn', False, 0.5))
+        self.assertFalse(evaluate(dict(ok, turbidity_ntu=80))['stop_feed'])
+
+    def test_parse_arduino_line(self):
+        from devices.water import parse_wq_line
+        self.assertEqual(parse_wq_line('WQ,do=6.2,ph=7.4,t=27.5'), {'do_mgl': 6.2, 'ph': 7.4, 'temp_c': 27.5})
+        self.assertIsNone(parse_wq_line('DONE 3'))
+
+    def test_simulator_and_scenario(self):
+        from devices.models import WaterReading
+        self.assertEqual(self.tick(3)['status'], 'ok')
+        self.assertEqual(WaterReading.objects.count(), 3)
+        r = self.post_json('/api/water/scenario', {'scenario': 'low_do'})
+        self.assertTrue(r.json()['ok'])
+        ev = self.tick(12)                                    # 約 2 分鐘後漸變到溶氧 2.2 mg/L
+        self.assertEqual(ev['status'], 'danger')
+        self.assertLess(WaterReading.objects.first().do_mgl, 3.0)
+        self.assertEqual(self.post_json('/api/water/scenario', {'scenario': 'x'}).status_code, 400)
+        with mock.patch('devices.monitor.ensure_started'):
+            d = self.client.get('/api/water?minutes=30').json()
+        self.assertEqual(d['eval']['status'], 'danger')
+        self.assertEqual(len(d['history']), 15)
+        self.assertEqual(d['scenario'], 'low_do')
+
+    def test_water_alarm_stops_feeding(self):
+        """估測可信但溶氧不足 → 狀態「水質異常」、不給投餵計畫、依結果投餵被拒絕。"""
+        from devices import fishpond, water
+        from devices.models import MonitorConfig
+        water.set_scenario('low_do')
+        self.tick(12)
+        with mock.patch('devices.fishpond.fetch', return_value=fake_backend()):
+            code = fishpond.check_once(MonitorConfig.load())
+        self.assertEqual(code, 'water')
+        with mock.patch('devices.monitor.ensure_started'):
+            d = self.client.get('/api/fish/status').json()
+        self.assertEqual(d['status']['label'], '水質異常')
+        self.assertIsNone(d['feed_plan'])
+        with mock.patch('devices.feeder.run') as feed:
+            r = self.post_json('/api/fish/feed', {'plan': True})
+            feed.assert_not_called()
+        self.assertIn('水質異常', r.json()['message'])
+
+    def test_cold_water_halves_feed(self):
+        from devices import fishpond, water
+        from devices.models import MonitorConfig
+        water.set_scenario('cold')
+        self.tick(12)
+        with mock.patch('devices.fishpond.fetch', return_value=fake_backend()):
+            self.assertEqual(fishpond.check_once(MonitorConfig.load()), 'trusted')
+        with mock.patch('devices.monitor.ensure_started'):
+            d = self.client.get('/api/fish/status').json()
+        self.assertEqual(d['feed_plan']['grams'], 105.0)      # 210 g × 0.5
+        self.assertIn('水溫', d['feed_plan']['basis'])

@@ -39,10 +39,41 @@
 	.meter i { position: absolute; inset: 0 auto 0 0; width: 0; background: #E0A100; transition: width .4s; }
 	.meter i.full { background: var(--ok); }
 
+	/* ---------- 水質（模擬感測器） ---------- */
+	.wq-hero { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; }
+	.wq-hero .state { font-size: 42px; }
+	.wq-hero .advice { flex: 1 1 360px; margin: 0; }
+	.wq-hero .wq-meta { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 17px; color: var(--ink-3); }
+	.wq-hero .wq-meta b { color: var(--ink); font-weight: normal; }
+	.wq-readout { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 16px; }
+	.wq-readout .cell { cursor: pointer; border-top: 4px solid transparent; }
+	.wq-readout .cell.sel { background: var(--accent-soft); }
+	.wq-readout .cell.lv-warn { border-top-color: var(--warn); } .wq-readout .cell.lv-warn .val { color: var(--warn); }
+	.wq-readout .cell.lv-danger { border-top-color: var(--err); } .wq-readout .cell.lv-danger .val { color: var(--err); }
+	.wq-readout .cell .val { font-size: 46px; }
+	.wq-tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+	.wq-tools .seg button { padding: 6px 14px; }
+	.wq-scen { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+	.wq-scen .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+	html[data-theme="dark"] .wq-scen .btn.active { color: #04121F; }
+	.wq-rules { width: 100%; margin-top: 14px; }
+	@media (max-width: 1100px) {
+		.wq-readout { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.wq-readout .cell:nth-child(n) { border-left: 0; border-top-width: 4px; }
+		.wq-readout .cell:nth-child(3n+2), .wq-readout .cell:nth-child(3n+3) { border-left: 1px solid var(--line); }
+	}
+	@media (max-width: 700px) {
+		.wq-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.wq-readout .cell:nth-child(n) { border-left: 0; }
+		.wq-readout .cell:nth-child(2n) { border-left: 1px solid var(--line); }
+		.wq-readout .cell .val { font-size: 32px; }
+		.wq-hero .state { font-size: 30px; }
+	}
+
 	/* ---------- 警示燈（即時狀態下方）：五種狀態各一座，目前狀態亮燈並依麵包板閃法閃爍 ---------- */
 	.beacons { margin-top: 16px; }
 	.beacons .panel-body { padding: 8px 18px 10px; }
-	.beacon-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+	.beacon-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 	.bc { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 6px 4px 6px; border: 1px solid transparent; border-radius: 10px;
 		background: transparent; cursor: pointer; color: var(--ink-2); transition: background .15s, border-color .15s; }
 	.bc:hover { background: var(--panel-2); border-color: var(--line); }
@@ -161,7 +192,21 @@
 	.tbl td.n { font-family: var(--num); text-align: right; }
 	.tbl th.n { text-align: right; }
 
+	.trend-two { align-items: start; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
+	.trend-two > .panel > .panel-body > .chart-box { flex: none; height: 380px; min-height: 0; }      /* 折線圖固定高度，不被右邊表格拉長 */
+	.tbl-scroll { max-height: 380px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+	.tbl-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+	.tbl-scroll::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 5px; }
+	.tbl-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+	@media (max-width: 900px) { .trend-two { grid-template-columns: minmax(0, 1fr); } .trend-two > .panel > .panel-body > .chart-box { height: 300px; } }
+
 	/* ---------- 系統設定 ---------- */
+	.sys-tabs { margin: 0 0 16px; }
+	.sys-pane[hidden] { display: none; }
+	.sys-panes { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 18px; align-items: start; }   /* 左：模式與燈號；右：麵包板 */
+	.sys-panes .sys-mode { order: 1; } .sys-panes .sys-board { order: 2; }
+	.sys-panes .sys-pane[data-pane="param"], .sys-panes .sys-pane[data-pane="events"] { grid-column: 1 / -1; order: 3; }
+	@media (max-width: 900px) { .sys-panes { grid-template-columns: minmax(0, 1fr); } }
 	.sys { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 18px; align-items: start; }
 	.stack > * + * { margin-top: 18px; }
 	.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 14px; }
@@ -320,6 +365,7 @@
 				<span class="m-done">完成 <b id="k_time" class="num">--</b></span>
 				<span class="m-recall">偵測率 <b id="k_recall" class="num">--</b></span>
 				<span class="m-led">LED <b id="led_last">--</b></span>
+				<span>水質 <b id="k_water" data-goto-page="water" style="cursor:pointer">--</b></span>
 				<span>讀取 <b id="checked_at" class="num">--</b></span>
 				<button id="btn_refresh" class="btn btn-sm" type="button">立即更新</button>
 			</div>
@@ -342,7 +388,7 @@
 	<section class="panel beacons" aria-labelledby="h_beacons">
 		<div class="panel-head"><h2 id="h_beacons">警示燈號</h2><div class="bdetail" id="beacon_detail" aria-live="polite"></div></div>
 		<div class="panel-body">
-			<div class="beacon-row" id="beacon_row" role="group" aria-label="五種估測狀態的警示燈"></div>
+			<div class="beacon-row" id="beacon_row" role="group" aria-label="六種監測狀態的警示燈"></div>
 		</div>
 	</section>
 	</div>
@@ -356,6 +402,53 @@
 		<section class="panel">
 			<div class="panel-head"><h2>最新一批體長分布</h2><span class="sub">估測 vs Unity 真值</span></div>
 			<div class="panel-body"><div class="chart-box"><canvas id="hist_chart" aria-label="體長分布圖"></canvas></div></div>
+		</section>
+	</div>
+</section>
+
+<!-- ===== 3. 水質（模擬感測器） ===== -->
+<section class="page" id="water" data-title="水質" aria-labelledby="h_water">
+	<div class="page-title"><h1 id="h_water">水質</h1><p>溶氧、pH、水溫、濁度、TDS 每 10 秒一筆；水質異常時優先亮紅燈、暫停投餵</p></div>
+	<div class="panel hero wq-hero" aria-live="polite">
+		<h2 id="wq_label" class="state">等待第一筆水質</h2>
+		<p id="wq_advice" class="advice">監測站啟動後約 10 秒會有第一筆讀值</p>
+		<div class="wq-meta">
+			<span>來源 <b id="wq_src">--</b></span>
+			<span>讀取 <b id="wq_time" class="num">--</b></span>
+			<span>對投餵的影響 <b id="wq_feed">--</b></span>
+		</div>
+	</div>
+	<div class="panel readout wq-readout" id="wq_cells" role="group" aria-label="五項水質讀數（點選切換下方趨勢圖）"></div>
+	<div class="two trend-two">
+		<section class="panel">
+			<div class="panel-head"><h2 id="wq_chart_title">溶氧趨勢</h2><span class="sub">虛線：注意界線　紅虛線：危險界線</span></div>
+			<div class="panel-body">
+				<div class="wq-tools">
+					<div class="seg" role="tablist" aria-label="趨勢項目" id="wq_keys"></div>
+					<div class="seg" aria-label="時間範圍" id="wq_mins">
+						<button type="button" data-min="30">30 分</button><button type="button" data-min="60" class="active">1 小時</button><button type="button" data-min="360">6 小時</button>
+					</div>
+				</div>
+				<div class="chart-box"><canvas id="wq_chart" aria-label="水質趨勢圖"></canvas></div>
+				<div id="wq_empty" class="empty" hidden>尚無水質紀錄</div>
+			</div>
+		</section>
+		<section class="panel">
+			<div class="panel-head"><h2>模擬感測器</h2><span class="sub">展示用情境，約 30 秒內數值漸變過去</span></div>
+			<div class="panel-body">
+				<div class="wq-scen" id="wq_scen"></div>
+				<div id="wq_msg" class="msg"></div>
+				<table class="tbl wq-rules">
+					<thead><tr><th>項目</th><th>安全範圍</th><th>超出時</th></tr></thead>
+					<tbody>
+						<tr><td>溶氧</td><td class="num">≥ 5 mg/L</td><td>3～5 注意；&lt; 3 危險：紅燈、停餵</td></tr>
+						<tr><td>pH</td><td class="num">6.5～8.5</td><td>&lt; 6.0 或 &gt; 9.0 危險：紅燈、停餵</td></tr>
+						<tr><td>水溫</td><td class="num">22～32 °C</td><td>偏離時投餵量減半；&lt; 16 或 &gt; 36 停餵</td></tr>
+						<tr><td>濁度</td><td class="num">≤ 50 NTU</td><td>注意：建議部分換水</td></tr>
+						<tr><td>TDS</td><td class="num">≤ 1000 ppm</td><td>注意：建議部分換水</td></tr>
+					</tbody>
+				</table>
+			</div>
 		</section>
 	</div>
 </section>
@@ -435,7 +528,7 @@
 <!-- ===== 4. 批次趨勢 ===== -->
 <section class="page" id="trend" data-title="批次趨勢" aria-labelledby="h_trend">
 	<div class="page-title"><h1 id="h_trend">批次趨勢</h1><p>每完成一批記錄一筆；點的顏色代表當時的估測可信度</p></div>
-	<div class="two">
+	<div class="two trend-two">
 		<section class="panel">
 			<div class="panel-head"><h2>各批平均體長</h2><span class="sub"><span class="dot g"></span>可信　<span class="dot y"></span>樣本不足　<span class="dot r"></span>異常</span></div>
 			<div class="panel-body">
@@ -445,11 +538,13 @@
 		</section>
 		<section class="panel">
 			<div class="panel-head"><h2>每批明細</h2><span class="sub">最近 30 批</span></div>
-			<div class="panel-body scroll">
+			<div class="panel-body">
+				<div class="tbl-scroll">
 				<table class="tbl">
 					<thead><tr><th>完成</th><th>批次</th><th class="n">樣本</th><th class="n">體長 cm</th><th class="n">體重 g</th><th>可信度</th></tr></thead>
 					<tbody id="batch_rows"><tr><td colspan="6" class="faint">尚無批次紀錄</td></tr></tbody>
 				</table>
+				</div>
 			</div>
 		</section>
 	</div>
@@ -458,9 +553,13 @@
 <!-- ===== 5. 系統設定 ===== -->
 <section class="page" id="system" data-title="系統設定" aria-labelledby="h_system">
 	<div class="page-title"><h1 id="h_system">系統設定</h1><p>運作模式、燈號測試、可信度門檻與投餵參數</p></div>
-	<div class="sys">
-		<div class="stack">
-		<section class="panel">
+	<div class="seg sys-tabs" role="tablist" aria-label="系統設定分頁">
+		<button type="button" class="active" data-sys="mode">模式與燈號・麵包板</button>
+		<button type="button" data-sys="param">參數設定</button>
+		<button type="button" data-sys="events">事件紀錄</button>
+	</div>
+	<div class="sys-panes">
+		<section class="panel sys-pane" data-pane="param" hidden>
 			<div class="panel-head"><h2>參數設定</h2></div>
 			<div class="panel-body">
 				<form id="fish_form" class="form-grid">
@@ -483,7 +582,7 @@
 				</form>
 			</div>
 		</section>
-		<section class="panel">
+		<section class="panel sys-pane sys-board" data-pane="mode">
 			<div class="panel-head"><h2>麵包板 LED・RGB・蜂鳴器</h2><span class="sub" id="bb_mode">自動模式</span></div>
 			<div class="panel-body">
 				<div class="bb" id="bb" role="group" aria-label="麵包板 8 顆 LED，與硬體同步閃爍"></div>
@@ -491,9 +590,7 @@
 				<div class="bb-info" id="bb_info">點任一顆 LED 看接腳與用途</div>
 			</div>
 		</section>
-		</div>
-		<div class="stack">
-			<section class="panel">
+			<section class="panel sys-pane sys-mode" data-pane="mode">
 				<div class="panel-head"><h2>運作模式與燈號</h2></div>
 				<div class="panel-body">
 					<div class="mode-row">
@@ -515,11 +612,10 @@
 					<p class="faint" style="font-size:15px;margin:10px 0 0">LED 第 1～8 顆：綠 1、4、7（GPIO17、5、19）　黃 2、5、8（GPIO27、6、26）　紅 3、6（GPIO22、13）<br>RGB（共陽極，最長腳接 3.3 V）：只接藍腳 GPIO23（紅、綠腳不接）　無源蜂鳴器：GPIO12</p>
 				</div>
 			</section>
-			<section class="panel">
+			<section class="panel sys-pane" data-pane="events" hidden>
 				<div class="panel-head"><h2>事件紀錄</h2><span class="sub">最近 15 筆</span></div>
-				<div class="panel-body"><ul id="events" class="loglist events scroll" style="max-height:300px"></ul></div>
+				<div class="panel-body"><ul id="events" class="loglist events scroll" style="max-height:420px"></ul></div>
 			</section>
-		</div>
 	</div>
 </section>
 {% endblock %}
@@ -534,18 +630,41 @@
 		['measuring',    '量測中',   'y',   '黃燈流水', 'p-flow',    '9',  '正在收集樣本，量測完成後會自動判斷', 'info'],
 		['waiting',      '等待資料', 'y',   '黃燈呼吸', 'p-breathe', '8',  '尚無完成的批次，請在 Unity 開始批次量測', ''],
 		['abnormal',     '體型異常', 'r',   '紅燈快閃', 'p-fast',    '7',  '平均體長超出正常範圍，請檢查魚群、鏡頭或校正設定；暫停投餵', 'err'],
+		['water',        '水質異常', 'r',   '紅燈快閃', 'p-fast',    '7',  '溶氧、pH 或水溫超出安全範圍：不論估測結果都暫停投餵，請先處理水質', 'err'],
 	];
 	const STATE = Object.fromEntries(STATES.map(s => [s[0], s]));
 	// 麵包板 8 顆 LED（由左到右）：顏色、GPIO
 	const LEDS = [['g', 17], ['y', 27], ['r', 22], ['g', 5], ['y', 6], ['r', 13], ['g', 19], ['y', 26]];
 	const LED_USE = {g: '綠燈：估測可信時漸亮恆亮', y: '黃燈：樣本不足雙閃、量測中流水、等待資料呼吸', r: '紅燈：體型異常快閃'};
 	const LED_COLOR = {g: '綠', y: '黃', r: '紅'};
-	const CODE_CHIP = {trusted: ['ok', '可信'], insufficient: ['warn', '樣本不足'], abnormal: ['err', '異常']};
+	const CODE_CHIP = {trusted: ['ok', '可信'], insufficient: ['warn', '樣本不足'], abnormal: ['err', '異常'], water: ['err', '水質異常']};
 	const fmt = (v, d=1) => (v === null || v === undefined) ? '--' : Number(v).toFixed(d);
 	const css = getComputedStyle(document.documentElement);
 	const C = {ink2: css.getPropertyValue('--ink-2').trim(), line: css.getPropertyValue('--line').trim(), accent: '#0B7A8C',
-	           ok: '#1E8E4E', warn: '#E0A100', err: '#C0392B', idle: '#8FA3B3'};
-	let formLoaded = false, histChart = null, trendChart = null;
+	           ok: '#1E8E4E', warn: '#E0A100', err: '#C0392B', idle: '#8FA3B3', trend: '#5AAFFF'};
+	// 點的顏色跟主題（深色模式用較亮的綠／黃／紅，才看得清楚）
+	function themeColors(){
+		const cs = getComputedStyle(document.documentElement), dark = document.documentElement.getAttribute('data-theme') === 'dark';
+		C.ok = dark ? cs.getPropertyValue('--ok').trim() : '#1E8E4E';
+		C.warn = dark ? cs.getPropertyValue('--warn').trim() : '#E0A100';
+		C.err = dark ? cs.getPropertyValue('--err').trim() : '#C0392B';
+		C.est = dark ? '#22C7E0' : 'rgba(11,122,140,.85)';
+		C.truth = dark ? 'rgba(166,188,214,.40)' : 'rgba(110,133,151,.35)';
+	}
+	themeColors();
+	// 座標軸文字（刻度、軸標題）：淺色模式黑色、深色模式白色
+	const axisInk = () => document.documentElement.getAttribute('data-theme') === 'dark' ? '#FFFFFF' : '#000000';
+	function axisColors(ch){
+		if (!ch) return;
+		Object.values(ch.options.scales || {}).forEach(sc => {
+			sc.ticks = Object.assign(sc.ticks || {}, {color: axisInk()});
+			sc.title = Object.assign(sc.title || {}, {color: axisInk()});
+			const line = getComputedStyle(document.documentElement).getPropertyValue('--line').trim();
+			sc.grid = Object.assign(sc.grid || {}, {color: line});              // 格線跟主題換色
+			sc.border = Object.assign(sc.border || {}, {color: line});
+		});
+	}
+	let formLoaded = false, histChart = null, trendChart = null, wqChart = null;
 
 	Chart.defaults.color = C.ink2;
 	Chart.defaults.borderColor = C.line;
@@ -556,7 +675,9 @@
 		const cs = getComputedStyle(document.documentElement);
 		C.ink2 = cs.getPropertyValue('--ink-2').trim(); C.line = cs.getPropertyValue('--line').trim();
 		Chart.defaults.color = C.ink2; Chart.defaults.borderColor = C.line;
-		[histChart, trendChart].forEach(ch => { if (ch) ch.update(); });
+		themeColors();
+		[histChart, trendChart, wqChart].forEach(ch => { if (ch) { axisColors(ch); ch.update(); } });
+		refreshStatus(); refreshHistory(); refreshWater();
 	});
 
 	let curMode = 'auto', feederMode = 'serial', curCode = null, selCode = null, selTimer = null;
@@ -779,12 +900,13 @@
 		const bins = latest && latest.hist_bins ? latest.hist_bins : [];
 		const labels = bins.slice(0, -1).map((b, i) => `${b}–${bins[i+1]}`);
 		const sets = [];
-		if (latest && latest.hist) sets.push({label: '估測（本方法）', data: latest.hist, backgroundColor: 'rgba(11,122,140,.85)', borderRadius: 3});
-		if (latest && latest.true_hist) sets.push({label: 'Unity 真值', data: latest.true_hist, backgroundColor: 'rgba(110,133,151,.35)', borderRadius: 3});
+		if (latest && latest.hist) sets.push({label: '估測（本方法）', data: latest.hist, backgroundColor: C.est, borderRadius: 3});
+		if (latest && latest.true_hist) sets.push({label: 'Unity 真值', data: latest.true_hist, backgroundColor: C.truth, borderRadius: 3});
 		if (!histChart) {
 			histChart = new Chart(document.getElementById('hist_chart'), {type: 'bar', data: {labels, datasets: sets},
 				options: {animation: false, maintainAspectRatio: false, plugins: {legend: {position: 'bottom'}},
 					scales: {y: {title: {display: true, text: '比例 %'}}, x: {grid: {display: false}, ticks: {maxRotation: 0, autoSkip: true}, title: {display: true, text: '體長 (cm)'}}}}});
+			axisColors(histChart); histChart.update();
 		} else { histChart.data.labels = labels; histChart.data.datasets = sets; histChart.update(); }
 	}
 
@@ -823,6 +945,8 @@
 			$('#k_name').text(L ? `${L.name}（第 ${L.rep || 1} 輪）` : '--');
 			$('#k_time').text(L && L.ended ? L.ended : '--');
 			$('#k_recall').text(L && L.recall_pct != null ? L.recall_pct + '%' : '--');
+			const W = d.water;
+			$('#k_water').attr('class', W ? WQ_CLS[W.status] : '').text(W ? W.label : '--');
 			drawHist(L);
 			$('#feed_plan').html(feedPlanHtml(d));
 			$('#btn_feed_plan').prop('disabled', d.feeder_busy || !d.feed_plan);
@@ -847,9 +971,10 @@
 			const colors = d.batches.map(b => color[b.code] || C.idle);
 			if (!trendChart) {
 				trendChart = new Chart(document.getElementById('trend_chart'), {type: 'line',
-					data: {labels, datasets: [{label: '平均體長 (cm)', data, pointBackgroundColor: colors, pointBorderColor: colors, pointRadius: 7, borderColor: 'rgba(11,122,140,.45)', borderWidth: 1.5, tension: 0}]},
+					data: {labels, datasets: [{label: '平均體長 (cm)', data, pointBackgroundColor: colors, pointBorderColor: colors, pointRadius: 7, borderColor: C.trend, borderWidth: 2.5, tension: 0.25}]},
 					options: {animation: false, maintainAspectRatio: false, plugins: {legend: {display: false}},
 						scales: {x: {grid: {display: false}, ticks: {maxRotation: 0, autoSkip: true}}, y: {title: {display: true, text: 'cm'}}}}});
+				axisColors(trendChart); trendChart.update();
 			} else { trendChart.data.labels = labels; trendChart.data.datasets[0].data = data;
 				trendChart.data.datasets[0].pointBackgroundColor = colors; trendChart.data.datasets[0].pointBorderColor = colors; trendChart.update(); }
 			$('#batch_rows').html(d.batches.slice().reverse().map(b => {
@@ -869,6 +994,70 @@
 		});
 	}
 
+	/* ---------------- 水質（模擬感測器） ---------------- */
+	const WQ_CLS = {ok: 'ok', warn: 'warn', danger: 'err'};
+	let wqKey = 'do_mgl', wqMin = 60, wqData = null, wqBuilt = false;
+	function wqColorOf(lv){ return lv === 'danger' ? C.err : lv === 'warn' ? C.warn : C.trend; }
+	function buildWater(d){
+		$('#wq_cells').html(d.sensors.map(s => `<div class="cell" data-key="${s.key}" tabindex="0" role="button" aria-label="${s.name}趨勢">
+			<div class="lbl">${s.name}</div><div class="val"><span data-v>--</span><span class="unit">${s.unit}</span></div>
+			<div class="foot">安全 <span class="num">${s.range}</span></div></div>`).join(''));
+		$('#wq_keys').html(d.sensors.map(s => `<button type="button" data-key="${s.key}" class="${s.key === wqKey ? 'active' : ''}">${s.name}</button>`).join(''));
+		$('#wq_scen').html(d.scenarios.map(s => `<button type="button" class="btn" data-scen="${s.key}">${s.name}</button>`).join(''));
+		wqBuilt = true;
+	}
+	function pickWq(key){
+		wqKey = key;
+		$('#wq_keys button').each(function(){ $(this).toggleClass('active', this.dataset.key === key); });
+		drawWater();
+	}
+	function drawWater(){
+		const d = wqData; if (!d) return;
+		const s = d.sensors.find(x => x.key === wqKey), H = d.history;
+		$('#wq_cells .cell').each(function(){ this.classList.toggle('sel', this.dataset.key === wqKey); });
+		$('#wq_chart_title').text(s.name + '趨勢' + (s.unit ? `（${s.unit}）` : ''));
+		document.getElementById('wq_empty').hidden = H.length > 0;
+		const labels = H.map(r => r.time.slice(6, 11)), vals = H.map(r => r[wqKey]);
+		const [dlo, wlo, whi, dhi] = s.limits;
+		const line = (v, col, lbl) => ({label: lbl, data: labels.map(() => v), borderColor: col, borderWidth: 1.5, borderDash: [6, 5], pointRadius: 0, fill: false});
+		const sets = [{label: s.name, data: vals, borderColor: C.trend, backgroundColor: C.trend, borderWidth: 2.5, pointRadius: 0, pointHitRadius: 8, tension: 0.25}];
+		[[wlo, C.warn, '注意下限'], [whi, C.warn, '注意上限'], [dlo, C.err, '危險下限'], [dhi, C.err, '危險上限']]
+			.forEach(([v, c, l]) => { if (v !== null && v !== undefined) sets.push(line(v, c, l)); });
+		if (!wqChart) {
+			wqChart = new Chart(document.getElementById('wq_chart'), {type: 'line', data: {labels, datasets: sets},
+				options: {animation: false, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
+					plugins: {legend: {display: false}, tooltip: {filter: it => it.datasetIndex === 0,
+						callbacks: {label: c => `${s.name}：${c.formattedValue} ${s.unit}`}}},
+					scales: {x: {grid: {display: false}, ticks: {maxRotation: 0, autoSkip: true, maxTicksLimit: window.innerWidth < 700 ? 4 : 8}}, y: {title: {display: true, text: s.unit || 'pH'}}}}});
+			axisColors(wqChart); wqChart.update();
+		} else {
+			wqChart.data.labels = labels; wqChart.data.datasets = sets;
+			wqChart.options.scales.y.title.text = s.unit || 'pH';
+			wqChart.options.plugins.tooltip.callbacks.label = c => `${s.name}：${c.formattedValue} ${s.unit}`;
+			wqChart.update();
+		}
+	}
+	function refreshWater(){
+		$.getJSON('{% url "api_water" %}', {minutes: wqMin}, function(d){
+			wqData = d;
+			if (!wqBuilt) buildWater(d);
+			const E = d.eval, L = d.latest;
+			$('#wq_label').attr('class', 'state ' + (E ? WQ_CLS[E.status] : '')).text(E ? E.label : '等待第一筆水質');
+			$('#wq_advice').text(E ? E.advice : '監測站啟動後約 10 秒會有第一筆讀值');
+			$('#wq_src').text(d.source === 'sensor' ? '實體感測器' : '模擬感測器');
+			$('#wq_time').text(L ? L.time.slice(6) : '--');
+			$('#wq_feed').attr('class', E ? WQ_CLS[E.status] : '').text(!E ? '--' : E.stop_feed ? '暫停投餵' : E.feed_factor < 1 ? `投餵量 × ${E.feed_factor}` : '不影響');
+			if (E) E.items.forEach(it => {
+				const cell = $(`#wq_cells .cell[data-key="${it.key}"]`);
+				const s = d.sensors.find(x => x.key === it.key);
+				cell.attr('class', 'cell lv-' + it.level + (it.key === wqKey ? ' sel' : '')).attr('title', it.msg || '');
+				cell.find('[data-v]').text(it.value == null ? '--' : Number(it.value).toFixed(s.digits));
+			});
+			$('#wq_scen .btn').each(function(){ $(this).toggleClass('active', this.dataset.scen === d.scenario); });
+			drawWater();
+		});
+	}
+
 	function postJSON(url, data){
 		return $.ajax({url, method: 'POST', contentType: 'application/json', data: JSON.stringify(data || {})});
 	}
@@ -883,6 +1072,13 @@
 		$('#mode_auto, #mode_manual').click(function(){
 			$.post('/api/mode/' + (this.id === 'mode_auto' ? 'auto' : 'manual'), () => { refreshStatus(); refreshHistory(); });
 		});
+		// 系統設定分頁：模式與燈號（預設）／參數設定／麵包板／事件紀錄
+		$('.sys-tabs button').click(function(){
+			const k = $(this).data('sys');
+			$('.sys-tabs button').removeClass('active').attr('aria-selected', 'false');
+			$(this).addClass('active').attr('aria-selected', 'true');
+			$('.sys-pane').each(function(){ this.hidden = this.dataset.pane !== k; });
+		});
 		$('#fish_form').submit(function(e){
 			e.preventDefault();
 			const data = {};
@@ -890,14 +1086,26 @@
 			data.auto_feed = $('#auto_feed').is(':checked');
 			data.feed_table = $('#feed_table').is(':checked');
 			if (Number(data.len_high) - Number(data.len_low) < 1) { $('#form_msg').attr('class', 'msg err').text('體長上限必須比下限至少大 1 cm'); return; }
+			// 展示桌上的平板防誤觸：改設定前先確認（改錯後端網址會讓監測站斷線）
+			if (!confirm('確定要儲存設定嗎？\n後端網址：' + data.backend_url + '\n（改錯會讓監測站讀不到專題後端）')) return;
 			postJSON('{% url "api_fish_config" %}', data)
 				.done(r => { $('#form_msg').attr('class', 'msg ok').text(r.message); formLoaded = false; refreshStatus(); refreshHistory(); })
 				.fail(x => $('#form_msg').attr('class', 'msg err').html(((x.responseJSON || {}).errors || ['儲存失敗']).join('<br>')));
 		});
+		// 水質：點讀數卡或上方分段鈕切換趨勢項目；時間範圍；模擬情境
+		$('#wq_cells').on('click keydown', '.cell', function(e){ if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); pickWq(this.dataset.key); });
+		$('#wq_keys').on('click', 'button', function(){ pickWq(this.dataset.key); });
+		$('#wq_mins button').click(function(){ wqMin = Number(this.dataset.min); $('#wq_mins button').removeClass('active'); $(this).addClass('active'); refreshWater(); });
+		$('#wq_scen').on('click', '.btn', function(){
+			postJSON('{% url "api_water_scenario" %}', {scenario: this.dataset.scen})
+				.always(r => { r = r.responseJSON || r; $('#wq_msg').attr('class', 'msg ' + (r.ok ? 'ok' : 'err')).text(r.message); refreshWater(); });
+		});
+		$('#k_water').click(() => { const i = $('.page').index($('#water')); if (i >= 0) Pager.go(i); });
 		// 切到有圖表的頁面時重新量尺寸（隱藏中的 canvas 寬度是 0）
-		Pager.onChange(() => setTimeout(() => { if (histChart) histChart.resize(); if (trendChart) trendChart.resize(); }, 30));
+		Pager.onChange(id => setTimeout(() => { if (histChart) histChart.resize(); if (trendChart) trendChart.resize(); if (wqChart) wqChart.resize(); if (id === 'water') refreshWater(); }, 30));
 		buildBeacons(); buildBoard(); buildStock();
-		refreshStatus(); refreshHistory(); pollHw(); requestAnimationFrame(hwFrame);
+		refreshStatus(); refreshHistory(); refreshWater(); pollHw(); requestAnimationFrame(hwFrame);
+		setInterval(() => { if (Pager.current() === 'water') refreshWater(); }, 5000);
 		setInterval(pollHw, 500);
 		setInterval(refreshStatus, 3000);
 		setInterval(refreshHistory, 10000);

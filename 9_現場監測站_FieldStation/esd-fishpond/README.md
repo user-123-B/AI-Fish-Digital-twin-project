@@ -44,7 +44,7 @@
 - 門檻、投餵參數、後端網址都可以在網頁「設定」修改。
 - 限制：可信度只能排除「樣本不足」與「明顯異常」；資料本身看不出的系統性偏差（專題測試組最大 8.7%）仍需定期撈幾尾實測校正（分析見專題 `8_實驗結果_Results\報告書分析_ReportAnalysis\邏輯補強分析結果.txt`）。
 
-### 網頁（平板／手機／筆電開 `http://<樹莓派IP>:8000/`，分 5 頁）
+### 網頁（平板／手機／筆電開 `http://<樹莓派IP>:8000/`，分 6 頁）
 
 上方文字分頁、左右兩側箭頭、鍵盤 ← → 都能切換（平板、手機可左右滑）：
 
@@ -52,6 +52,7 @@
 |---|---|
 | 即時狀態 | 估測可信度、最新一批體長／體重／總重／合格樣本；下方六座警示燈（目前狀態亮燈並依麵包板閃法閃爍，點燈看說明，手動模式可直接測試） |
 | AI 畫面 | Unity 虛擬魚池 YOLOv8 偵測畫面（即時／非即時標示）、體長分布 |
+| 水質 | 溶氧、pH、水溫、濁度、TDS 每 10 秒一筆（目前為模擬感測器）、趨勢圖（含注意／危險界線）、展示情境切換；水質異常時優先亮紅燈、暫停投餵 |
 | 投餵 | 依 FAO 投餵率算出的應投量與轉動次數；投餵器動畫（只有馬達真的在轉才轉葉片、丟出飼料、魚游過來）；投餵紀錄（Arduino 確認結果） |
 | 批次趨勢 | 各批平均體長趨勢與明細 |
 | 系統設定 | 參數設定；麵包板 8 顆 LED＋RGB＋蜂鳴器動畫（硬體閃燈、亮藍燈、發聲時跟著動，自動模式依可信度、手動模式依測試鈕）；自動／手動模式、燈號對照與測試（含 RGB 藍燈＋叮咚測試，馬達不轉）、事件紀錄 |
@@ -182,6 +183,8 @@ bash deploy/uninstall_autostart.sh      # 取消開機自動啟動
 | 體型異常 | 「體長上限」改成 20 | 紅燈快閃；按「依最新結果投餵」會被拒絕 |
 | 量測中 | Unity 正在跑批次 | 黃燈流水，畫面顯示目前合格樣本數 |
 | 投餵確認 | 正常投餵 | 投餵紀錄先顯示「⏳ 等待回報」，Arduino 轉完變「✅ 已確認」 |
+| 水質異常 | 「水質」頁按「溶氧不足」或「pH 過高」 | 約 30 秒內數值漸變過去；紅燈快閃、狀態「水質異常」，應投量顯示「目前不投餵」 |
+| 水溫偏低 | 「水質」頁按「水溫偏低」 | 黃色「水質注意」；應投量減半，投餵率依據寫明「水溫偏離適溫 × 0.5」 |
 | 投餵器故障 | 拔掉 Arduino D10 那條線後按「手動轉 1 次」 | 約 5 秒後顯示「❌ 未完成：Arduino 沒有回應」，事件紀錄寫入警告 |
 
 ## 5. 程式結構
@@ -189,12 +192,13 @@ bash deploy/uninstall_autostart.sh      # 取消開機自動啟動
 | 檔案 | 說明 |
 |---|---|
 | `devices/fishpond.py` | 讀取專題後端、可信度判斷、投餵量計算、新批次自動投餵 |
-| `devices/monitor.py` | 背景迴圈（每 10 秒）：呼叫 `fishpond.check_once()`、自動模式亮燈 |
+| `devices/monitor.py` | 背景迴圈（每 10 秒）：`water.tick()` 讀水質、呼叫 `fishpond.check_once()`、自動模式亮燈 |
+| `devices/water.py` | 水質：模擬感測器（日夜變化＋展示情境）、安全範圍判斷、對投餵的影響、同步到專題後端 `POST /api/water`；之後接實體感測器時由 Arduino 送 `WQ,do=..,ph=..` |
 | `devices/leds.py`、`control-leds.py` | LED 命令 1～10（同一時間只執行一個） |
 | `devices/feeder.py`、`control-feeder.py` | 投餵器：送 `FEED n` 給 Arduino、等 `DONE n`，結果寫回投餵紀錄（備援 GPIO18 模式） |
 | `arduino/feeder_uno/feeder_uno.ino` | Arduino 投餵器控制器：接收指令、Servo 硬體 PWM 轉 SG90（D9）、回報 ACK／DONE |
 | `devices/views.py`、`urls.py` | 頁面與 API |
-| `devices/models.py` | `MonitorConfig` 設定、`BatchRecord` 每批結果、`FeedLog` 投餵（含 Arduino 回報確認）、`EventLog` 事件 |
+| `devices/models.py` | `MonitorConfig` 設定、`BatchRecord` 每批結果、`FeedLog` 投餵（含 Arduino 回報確認）、`EventLog` 事件、`WaterReading` 水質讀值（保留 7 天） |
 | `devices/templates/` | `fishpond.html` 主畫面、`_unity_view.html` Unity 畫面、`base.html` 版型 |
 
-API：`GET /api/fish/status`、`POST /api/fish/config`、`POST /api/fish/feed`（`{"plan":true}` 依最新結果、`{"turns":n}` 手動）、`POST /api/fish/refresh`、`GET /api/fish/history`、`GET /api/fish/frame`（Unity 最新一幀與偵測框，代理後端 `/api/sim-latest`）、`POST /api/mode/<auto|manual>`、`POST /control8leds/<1~10>`、`GET /api/events`、`GET /api/hw`（LED、投餵器、RGB 測試是否正在動作、已動作幾毫秒、這次是否發聲；網頁每 0.5 秒讀一次，讓畫面動畫與硬體同步）、`POST /api/rgb/test`（手動模式測試 RGB 藍燈＋叮咚）。
+API：`GET /api/fish/status`、`POST /api/fish/config`、`POST /api/fish/feed`（`{"plan":true}` 依最新結果、`{"turns":n}` 手動）、`POST /api/fish/refresh`、`GET /api/fish/history`、`GET /api/fish/frame`（Unity 最新一幀與偵測框，代理後端 `/api/sim-latest`）、`POST /api/mode/<auto|manual>`、`POST /control8leds/<1~10>`、`GET /api/events`、`GET /api/hw`（LED、投餵器、RGB 測試是否正在動作、已動作幾毫秒、這次是否發聲；網頁每 0.5 秒讀一次，讓畫面動畫與硬體同步）、`POST /api/rgb/test`（手動模式測試 RGB 藍燈＋叮咚）、`GET /api/water`（最新水質、判斷、趨勢）、`POST /api/water/scenario`（切換模擬情境）。

@@ -8,6 +8,7 @@
 
   1. fishpond.check_once()：讀取專題後端的整批估測結果 → 判斷可信度 → 自動模式下新批次可信就投餵
   2. 自動模式：LED 依可信度狀態執行對應燈號（見 fishpond.STATUS_INFO）
+  3. water.tick()：讀一次水質（目前為模擬感測器）→ 存資料庫 → 同步到專題後端；水質異常時優先亮紅燈、暫停投餵
 
 網頁不直接讀硬體，而是讀 fishpond.latest_state() 與資料庫。
 """
@@ -46,7 +47,8 @@ def run_fish_led(code):
     global _last_code
     from . import fishpond, leds
     extra = ('beep',) if code != _last_code else ()
-    result = leds.run(fishpond.STATUS_INFO[code][2], *extra, source='自動')
+    kw = {'message': '紅燈快閃：水質異常!'} if code == 'water' else {}      # 水質異常與體型異常同為紅燈快閃，訊息分開
+    result = leds.run(fishpond.STATUS_INFO[code][2], *extra, source='自動', **kw)
     if isinstance(result, tuple) and result[0]:
         _last_code = code
 
@@ -66,9 +68,20 @@ def is_running():
     return _thread is not None and _thread.is_alive()
 
 
+def water_once():
+    """讀一次水質（背景迴圈呼叫；先於 check_once，讓燈號與投餵用到最新水質）。"""
+    from . import water
+    from .models import MonitorConfig
+    return water.tick(MonitorConfig.load())
+
+
 def _loop():
     _stop.wait(2)                # 等 Django 完全啟動
     while not _stop.is_set():
+        try:
+            water_once()
+        except Exception:
+            logger.exception('水質讀取發生錯誤')
         try:
             check_once()
         except Exception:
